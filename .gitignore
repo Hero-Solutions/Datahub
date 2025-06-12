@@ -1,26 +1,20 @@
-/web/bundles/
-/web/js
-/app/bootstrap.php.cache
-/app/cache/*
-/app/config/parameters.yml
-/app/config/parameters.yml.*
-!/app/config/parameters.yml.test
-!/app/config/parameters.yml.dist
-/app/logs/*
-!app/cache/.gitkeep
-!app/logs/.gitkeep
-/app/phpunit.xml
-/build/
+
+###> symfony/framework-bundle ###
+/.env.local
+/.env.local.php
+/.env.*.local
+/config/secrets/prod/prod.decrypt.private.php
+/public/bundles/
+/var/
 /vendor/
-/bin/
-/composer.phar
-/web/media/
-/tests/_reports
-.fresh_deployed
-.idea/
-*.php~
-docs/build/
-docs/cache/
-scripts/coverage
-node_modules
-.DS_Store
+###< symfony/framework-bundle ###
+
+###> league/oauth2-server-bundle ###
+/config/jwt/*.pem
+###< league/oauth2-server-bundle ###
+
+###> symfony/webpack-encore-bundle ###
+/node_modules/
+npm-debug.log
+yarn-error.log
+###< symfony/webpack-encore-bundle ###

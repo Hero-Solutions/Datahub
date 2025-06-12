@@ -1,0 +1,32 @@
+{% extends 'user/layout/layout.html.twig' %}
+
+{% set page_title = 'Log in to this Datahub' | trans({}, 'FOSUserBundle') %}
+
+{% block title %}Login{% endblock %}
+
+{% block body %}
+    <h1>Login</h1>
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+    {% endif %}
+
+    <form method="post">
+        <div class="mb-3">
+            <label for="inputEmail">Username</label>
+            <input type="text" value="{{ last_username }}" name="_username" id="inputEmail" required autofocus class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="inputPassword">Password</label>
+            <input type="password" name="_password" id="inputPassword" required class="form-control">
+        </div>
+
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+        <button type="submit" class="btn btn-primary">Login</button>
+    </form>
+    <p class="mt-2">
+    <a href="{{ path('reset_password_request') }}">Reset password</a>
+    </p>
+{% endblock %}

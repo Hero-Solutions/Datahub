@@ -1,0 +1,12 @@
+doctrine:
+  dbal:
+    connections:
+      default:
+        url: '%env(resolve:DUMMY_DATABASE_URL)%'
+    default_connection: default
+
+  orm:
+    auto_generate_proxy_classes: false
+    entity_managers:
+      default:
+        auto_mapping: false

@@ -1,0 +1,91 @@
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+
+# Put parameters here that don't need to change on each machine where the app is deployed
+# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
+imports:
+    - { resource: parameters.yml }
+    - { resource: sets.yml }
+
+parameters:
+    env(MONGODB_URL): ''
+    env(MONGODB_DB): ''
+
+services:
+    # default configuration for services in *this* file
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    App\Decoder\XmlDecoder:
+        tags: ['serializer.encoder']
+
+    Gedmo\Timestampable\TimestampableListener:
+        tags:
+            - { name: doctrine.mongodb.odm.event_subscriber }
+
+    App\Security\OAuthUserRepository:
+        arguments:
+            $documentManager: '@doctrine_mongodb.odm.document_manager'
+        public: true
+
+    League\OAuth2\Server\Repositories\UserRepositoryInterface: '@App\Security\OAuthUserRepository'
+
+    datahub.core.menu_builder:
+        class: App\Menu\MenuBuilder
+        arguments: ["@knp_menu.factory", "@security.authorization_checker", "@security.token_storage"]
+        tags:
+            - { name: knp_menu.menu_builder, method: createMainMenu, alias: main }
+            - { name: knp_menu.menu_builder, method: createProfileMenu, alias: profile }
+
+    App\Repository\OAIRepository: '@datahub.oai.repository'
+
+    datahub.oai.repository:
+        class: App\Repository\OAIRepository
+        arguments:
+            - '@datahub.resource_api.repository.default'
+            - '@datahub.set.repository.default'
+            - '%datahub_oai_repo_name%'
+            - '%datahub_oai_contact_email%'
+            - '%datahub_oai_pagination_num_records%'
+        calls:
+            - [setBaseUrl, ['@request_stack']]
+
+    App\Repository\RecordRepository:
+        factory: ['@doctrine_mongodb.odm.document_manager', getRepository]
+        arguments: [App\Document\Record]
+
+    datahub.resource_api.decoder.xml:
+        class: App\Decoder\XmlDecoder
+        arguments: ['@logger', '@datahub.resource.builder.converter.factory']
+
+    datahub.resource_api.repository.default:
+        class: App\Repository\RecordRepository
+        factory: ["@doctrine_mongodb", getRepository]
+        arguments: [App\Document\Record]
+
+    datahub.set.repository.default:
+        class: App\Repository\SetRepository
+        factory: ["@doctrine_mongodb", getRepository]
+        arguments: [App\Document\Set]
+
+    datahub.resource.datatype.datatypeRegister:
+        class: App\DataType\DataTypeRegister
+
+    datahub.resource.builder.converter.factory:
+        class: App\Builder\ConverterFactory
+        arguments: ["@datahub.resource.datatype.datatypeRegister"]
+        calls:
+            - ['setConverter', ['%datahub_enabled_data_type%']]
+
+    # add more service definitions when explicit configuration is needed
+    # please note that last definitions always *replace* previous ones

@@ -1,0 +1,43 @@
+fos_rest:
+#    param_fetcher_listener: false
+
+#    body_listener:
+#        enabled: true
+#        throw_exception_on_unsupported_content_type: false
+#        decoders:
+#            lidoxml: datahub.resource_api.decoder.xml
+
+#    format_listener:
+#        rules:
+#            - path: '^/api/.*?\.xml$'
+#              prefer_extension: true
+#              fallback_format: xml
+#              priorities: [xml, json]
+#            - path: '^/api'
+#              prefer_extension: true
+#              fallback_format: json
+#              priorities: [json]
+#            - path: '^/oauth'
+#              prefer_extension: true
+#              fallback_format: html
+#              priorities: [html]
+#            - path: '~'
+#              prefer_extension: true
+#              fallback_format: html
+#              priorities: [html]
+
+#    view:
+#        formats:
+#            json: true
+#            xml: true
+#            lidoxml: true
+#            html: true
+#        mime_types:
+#            lidoxml: ['application/lido+xml']
+#            html: ['application/html']
+#        view_response_listener: true
+
+    exception:
+        enabled: true
+
+    allowed_methods_listener: true

@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Form;
+
+use App\DTO\ProfileCreateData;
+use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\EmailType;
+use Symfony\Component\Form\Extension\Core\Type\PasswordType;
+use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\OptionsResolver\OptionsResolver;
+
+class ProfileCreateFormType extends AbstractType
+{
+    public function buildForm(FormBuilderInterface $builder, array $options): void
+    {
+        $builder
+            ->add('username', null, [
+                'attr' => ['class' => 'form-control']
+            ])
+            ->add('enabled', CheckboxType::class, [
+                'label' => 'Inactive / Active account',
+                'required' => false,
+            ])
+            ->add('firstName', null, [
+                'label' => 'First name',
+                'attr' => ['class' => 'form-control']
+            ])
+            ->add('lastName', null, [
+                'label' => 'Last name',
+                'attr' => ['class' => 'form-control']
+            ])
+            ->add('email', EmailType::class, [
+                'attr' => ['class' => 'form-control']
+            ])
+            ->add('roles', ChoiceType::class, [
+                'choices' => [
+                    'Manager' => 'ROLE_MANAGER',
+                    'Consumer' => 'ROLE_CONSUMER',
+                ],
+                'required' => false,
+                'multiple' => true,
+                'attr' => ['class' => 'form-control']
+            ])
+            ->add('plainPassword', RepeatedType::class, [
+                'type' => PasswordType::class,
+                'required' => $options['create'],
+                'invalid_message' => 'The password fields must match.',
+                'first_options' => ['label' => 'Password', 'attr' => ['class' => 'form-control']],
+                'second_options' => ['label' => 'Repeat Password', 'attr' => ['class' => 'form-control']],
+            ])
+            ->add('newUserBtn', SubmitType::class, [
+                'label' => $options['submitLabel'],
+                'attr' => ['class' => 'btn btn-lg btn-success btn-block']
+            ]);
+    }
+
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefaults([
+            'data_class' => ProfileCreateData::class,
+            'create' => true,
+            'submitLabel' => 'New user',
+        ]);
+    }
+}

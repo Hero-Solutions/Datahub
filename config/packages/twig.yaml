@@ -1,0 +1,11 @@
+twig:
+    file_name_pattern: '*.twig'
+    globals:
+        service_name: '%service_name%'
+        service_organisation_website: '%service_organisation_website%'
+        service_organisation: '%service_organisation%'
+        service_address: '%service_address%'
+
+when@test:
+    twig:
+        strict_variables: true

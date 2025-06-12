@@ -1,0 +1,52 @@
+controllers:
+    resource:
+        path: ../src/Controller/
+        namespace: App\Controller
+    type: attribute
+    format: true
+
+datahub_resource_api:
+    resource: "../src/Controller/"
+    type: attribute
+    prefix: /api/v1/
+
+datahub_oai:
+    resource: "../src/Controller/"
+    type: attribute
+    prefix: /oai/
+
+datahub_static_docs_oai:
+    path: /docs/oai
+    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
+    defaults:
+        template: docs/oai.html.twig
+
+datahub_oauth:
+    resource: "../src/Controller/"
+    type: attribute
+    prefix: /oauth/
+
+datahub_users:
+    resource: "../src/Controller/"
+    type: attribute
+    prefix: /user
+
+datahub_shared:
+    resource: "../src/Controller/"
+    type: attribute
+    prefix: /
+
+#NelmioApiDocBundle:
+#    resource: "@NelmioApiDocBundle/Resources/config/routing.yaml"
+#    prefix: /docs/api
+
+#fos_oauth_server_token:
+#    resource: "@FOSOAuthServerBundle/Resources/config/routing/token.xml"
+
+#fos_oauth_server_authorize:
+#    resource: "@FOSOAuthServerBundle/Resources/config/routing/authorize.xml"
+
+datahub_log:
+    resource: "../src/Controller/"
+    type: attribute
+    prefix: /

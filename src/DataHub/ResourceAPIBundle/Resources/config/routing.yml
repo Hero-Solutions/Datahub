@@ -1,3 +1,0 @@
-data:
-    resource: DataHub\ResourceAPIBundle\Controller\RecordController
-    type:     rest

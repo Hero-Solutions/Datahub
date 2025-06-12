@@ -1,0 +1,4 @@
+fos_rest:
+  resource: ../../src/Controller/
+  type: attribute
+  format: true
