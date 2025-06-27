@@ -47,6 +47,12 @@
         "twig/twig": "^2.12|^3.0",
         "willdurand/hateoas-bundle": "^2.7"
     },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/hero-solutions/oai-pmh"
+        }
+    ],
     "config": {
         "allow-plugins": {
             "php-http/discovery": true,

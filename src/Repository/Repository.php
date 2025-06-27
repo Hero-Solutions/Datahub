@@ -4,7 +4,6 @@ namespace App\Repository;
 
 use App\Document\Record as DocRecord;
 use App\Repository\RecordRepository as DOCRecordRepository;
-use App\Repository\SetRepository;
 use DateMalformedStringException;
 use DateTime;
 use Doctrine\ODM\MongoDB\MongoDBException;

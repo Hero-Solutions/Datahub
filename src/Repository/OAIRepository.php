@@ -2,12 +2,13 @@
 
 namespace App\Repository;
 
-use App\Document\Record;
+use App\Document\Record as DOCRecord;
 use DateTime;
 use DOMDocument;
 use Picturae\OaiPmh\Exception\BadResumptionTokenException;
 use Picturae\OaiPmh\Exception\IdDoesNotExistException;
 use Picturae\OaiPmh\Implementation\MetadataFormatType as ImplementationMetadataFormatType;
+use Picturae\OaiPmh\Implementation\Record;
 use Picturae\OaiPmh\Implementation\RecordList as OaiRecordList;
 use Picturae\OaiPmh\Implementation\Repository\Identity as ImplementationIdentity;
 use Picturae\OaiPmh\Implementation\Set;
@@ -70,11 +71,11 @@ class OAIRepository implements InterfaceRepository
         return $this->listSets();
     }
 
-    public function getRecord($metadataFormat, $identifier): Record
+    public function getRecord(string $metadataFormat, string $identifier): Record
     {
         $record = $this->recordRepository->findOneByProperty('recordIds', $identifier);
 
-        if (!$record instanceof Record) {
+        if (!$record instanceof DOCRecord) {
             throw new IdDoesNotExistException("No matching identifier: $identifier");
         }
 
@@ -89,10 +90,10 @@ class OAIRepository implements InterfaceRepository
     }
 
     public function listRecords(
-        $metadataFormat = null,
+        ?string $metadataFormat = null,
         ?DateTime $from = null,
         ?DateTime $until = null,
-        $set = null
+        ?string $set = null
     ): RecordList
     {
         return $this->listRecordsWithOffset($metadataFormat, $from, $until, $set);
