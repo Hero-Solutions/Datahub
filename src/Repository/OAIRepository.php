@@ -89,12 +89,23 @@ class OAIRepository implements InterfaceRepository
     }
 
     public function listRecords(
-        ?string $metadataFormat = null,
+        $metadataFormat = null,
         ?DateTime $from = null,
         ?DateTime $until = null,
-        ?string $set = null,
-        int $offset = 0
-    ): RecordList {
+        $set = null
+    ): RecordList
+    {
+        return $this->listRecordsWithOffset($metadataFormat, $from, $until, $set);
+    }
+
+    public function listRecordsWithOffset(
+        $metadataFormat = null,
+        ?DateTime $from = null,
+        ?DateTime $until = null,
+        $set = null,
+        $offset = 0
+    ): RecordList
+    {
         $limit = $this->paginationSize;
 
         if (is_null($from) && is_null($until)) {
@@ -135,7 +146,7 @@ class OAIRepository implements InterfaceRepository
     public function listRecordsByToken($token): RecordList
     {
         $params = $this->decodeResumptionToken($token);
-        return $this->listRecords(
+        return $this->listRecordsWithOffset(
             $params['metadataPrefix'] ?? null,
             $params['from'] ?? null,
             $params['until'] ?? null,

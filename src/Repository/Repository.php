@@ -110,19 +110,26 @@ class Repository implements InterfaceRepository
     /**
      * Implements verb ListRecords.
      *
-     * @param string $metadataFormat metadata format of the records to be fetched or null if only headers are fetched
-     * @param DateTime|null $from
-     * @param DateTime|null $until
-     * @param null $set name of the set containing this record
-     * @param int $offset
+     * @param ?string $metadataFormat metadata format of the records to be fetched or null if only headers are fetched
+     * @param ?DateTime|null $from
+     * @param ?DateTime|null $until
+     * @param ?string $set name of the set containing this record
      *
      * @return RecordList|OaiRecordList
      */
     public function listRecords(?string $metadataFormat = null,
                                 ?DateTime $from = null,
                                 ?DateTime $until = null,
-                                ?string $set = null,
-                                int $offset = 0): RecordList|OaiRecordList
+                                ?string $set = null): RecordList|OaiRecordList
+    {
+        return $this->listRecordsWithOffset($metadataFormat, $from, $until, $set);
+    }
+
+    public function listRecordsWithOffset(?string $metadataFormat = null,
+                                          ?DateTime $from = null,
+                                          ?DateTime $until = null,
+                                          ?string $set = null,
+                                          $offset = 0): RecordList|OaiRecordList
     {
         $limit = $this->getPaginationSize();
 
@@ -186,7 +193,7 @@ class Repository implements InterfaceRepository
         $params = $this->decodeResumptionToken($token);
         extract($params);
 
-        $records = $this->listRecords($metadataPrefix, $from, $until, $set, $offset);
+        $records = $this->listRecordsWithOffset($metadataPrefix, $from, $until, $set, $offset);
 
         $totalCount = $records->getCompleteListSize();
         $limit = $this->getPaginationSize();
