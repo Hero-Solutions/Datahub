@@ -14,22 +14,13 @@ class Client
     private string $id;
 
     #[ODM\Field(type: 'string')]
-    private string $externalId;
-
-    #[ODM\Field(type: 'string')]
-    private string $clientId;
-
-    #[ODM\Field(type: 'string')]
-    private string $clientSecret;
-
-    #[ODM\Field(type: 'string', nullable: true)]
-    private ?string $applicationName = null;
-
-    #[ODM\ReferenceOne(targetDocument: User::class)]
-    private ?UserInterface $user = null;
+    private string $randomId;
 
     #[ODM\Field(type: 'collection', nullable: true)]
     private ?array $redirectUris = [];
+
+    #[ODM\Field(type: 'string')]
+    private string $secret;
 
     #[ODM\Field(type: 'collection')]
     private array $allowedGrantTypes = [];
@@ -42,10 +33,19 @@ class Client
     #[ODM\Field(type: 'date')]
     private ?DateTime $updatedAt = null;
 
+    #[ODM\Field(type: 'string')]
+    private string $externalId;
+
+    #[ODM\Field(type: 'string', nullable: true)]
+    private ?string $applicationName = null;
+
+    #[ODM\ReferenceOne(targetDocument: User::class)]
+    private ?UserInterface $user = null;
+
     public function __construct()
     {
-        $this->clientId = bin2hex(random_bytes(16));
-        $this->clientSecret = bin2hex(random_bytes(32));
+        $this->randomId = bin2hex(random_bytes(16));
+        $this->secret = bin2hex(random_bytes(32));
         $this->externalId = substr(md5(uniqid()), 0, 6);
     }
 
@@ -54,14 +54,14 @@ class Client
         return $this->id;
     }
 
-    public function getClientId(): string
+    public function getRandomId(): string
     {
-        return $this->clientId;
+        return $this->randomId;
     }
 
-    public function getClientSecret(): string
+    public function getSecret(): string
     {
-        return $this->clientSecret;
+        return $this->secret;
     }
 
     public function getExternalId(): string
@@ -89,14 +89,14 @@ class Client
         return $this->user;
     }
 
-    public function setRedirectUris(?array $uris): void
-    {
-        $this->redirectUris = $uris;
-    }
-
     public function getRedirectUris(): ?array
     {
         return $this->redirectUris;
+    }
+
+    public function setRedirectUris(?array $redirectUris): void
+    {
+        $this->redirectUris = $redirectUris;
     }
 
     public function setAllowedGrantTypes(array $grantTypes): void
@@ -131,6 +131,6 @@ class Client
 
     public function getPublicId(): string
     {
-        return $this->clientId;
+        return $this->randomId;
     }
 }

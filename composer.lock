@@ -1109,16 +1109,16 @@
         },
         {
             "name": "doctrine/orm",
-            "version": "3.4.2",
+            "version": "3.4.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/doctrine/orm.git",
-                "reference": "b4ca0cd5fbf74b33fdd3d54d89746ab9748803b9"
+                "reference": "ef607f26c2965fe460c55733cc7c031fb7e1f2fa"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/doctrine/orm/zipball/b4ca0cd5fbf74b33fdd3d54d89746ab9748803b9",
-                "reference": "b4ca0cd5fbf74b33fdd3d54d89746ab9748803b9",
+                "url": "https://api.github.com/repos/doctrine/orm/zipball/ef607f26c2965fe460c55733cc7c031fb7e1f2fa",
+                "reference": "ef607f26c2965fe460c55733cc7c031fb7e1f2fa",
                 "shasum": ""
             },
             "require": {
@@ -1193,9 +1193,9 @@
             ],
             "support": {
                 "issues": "https://github.com/doctrine/orm/issues",
-                "source": "https://github.com/doctrine/orm/tree/3.4.2"
+                "source": "https://github.com/doctrine/orm/tree/3.4.3"
             },
-            "time": "2025-06-26T18:51:01+00:00"
+            "time": "2025-06-27T12:14:15+00:00"
         },
         {
             "name": "doctrine/persistence",
@@ -3752,16 +3752,16 @@
         },
         {
             "name": "picturae/oai-pmh",
-            "version": "v1.0.2",
+            "version": "v1.0.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Hero-Solutions/oai-pmh.git",
-                "reference": "3079e5ac25febf6345832df925bb1c6d7fe7220d"
+                "reference": "d34dc87b58b8dc156cdb93aeb585ad795387f264"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Hero-Solutions/oai-pmh/zipball/3079e5ac25febf6345832df925bb1c6d7fe7220d",
-                "reference": "3079e5ac25febf6345832df925bb1c6d7fe7220d",
+                "url": "https://api.github.com/repos/Hero-Solutions/oai-pmh/zipball/d34dc87b58b8dc156cdb93aeb585ad795387f264",
+                "reference": "d34dc87b58b8dc156cdb93aeb585ad795387f264",
                 "shasum": ""
             },
             "require": {
@@ -3798,9 +3798,9 @@
             ],
             "description": "Picturae OAI-PMH package. Can be used to create a OAI endpoint",
             "support": {
-                "source": "https://github.com/Hero-Solutions/oai-pmh/tree/v1.0.2"
+                "source": "https://github.com/Hero-Solutions/oai-pmh/tree/v1.0.3"
             },
-            "time": "2025-06-27T11:10:05+00:00"
+            "time": "2025-06-27T11:12:25+00:00"
         },
         {
             "name": "psr/cache",
