@@ -32,7 +32,7 @@ class ClientCreateAssembler
         $clientCreateData = new ClientCreateData($repository);
 
         $clientCreateData->setApplicationName($client->getApplicationName());
-        $clientCreateData->setRedirectUris([$client->getRedirectUris()]);
+        $clientCreateData->setRedirectUris($client->getRedirectUris());
         $clientCreateData->setAllowedGrantTypes($client->getAllowedGrantTypes());
         $clientCreateData->setUser($user);
 
