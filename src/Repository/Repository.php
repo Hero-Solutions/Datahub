@@ -118,8 +118,11 @@ class Repository implements InterfaceRepository
      *
      * @return RecordList|OaiRecordList
      */
-    public function listRecords($metadataFormat = null, DateTime $from = null,
-                                DateTime $until = null, $set = null, int $offset = 0): RecordList|OaiRecordList
+    public function listRecords(?string $metadataFormat = null,
+                                ?DateTime $from = null,
+                                ?DateTime $until = null,
+                                ?string $set = null,
+                                int $offset = 0): RecordList|OaiRecordList
     {
         $limit = $this->getPaginationSize();
 
@@ -200,11 +203,11 @@ class Repository implements InterfaceRepository
     /**
      * Implements verb ListMetadataFormats.
      *
-     * @param string $identifier
+     * @param ?string $identifier
      *
      * @return MetadataFormatType[]
      */
-    public function listMetadataFormats($identifier = null): array
+    public function listMetadataFormats(?string $identifier = null): array
     {
         $formats = [];
         $formats[] = new ImplementationMetadataFormatType(
@@ -277,19 +280,19 @@ class Repository implements InterfaceRepository
      * Encodes a resumption token.
      *
      * @param int $offset
-     * @param DateTime|null $from
-     * @param DateTime|null $until
-     * @param null $metadataPrefix
-     * @param null $set
+     * @param ?DateTime|null $from
+     * @param ?DateTime|null $until
+     * @param ?string $metadataPrefix
+     * @param ?string $set
      *
      * @return string
      */
     private function encodeResumptionToken(
-        $offset = 0,
-        DateTime $from = null,
-        DateTime $until = null,
-        $metadataPrefix = null,
-        $set = null
+        int $offset = 0,
+        ?DateTime $from = null,
+        ?DateTime $until = null,
+        ?string $metadataPrefix = null,
+        ?string $set = null
     ): string
     {
         $params = [];

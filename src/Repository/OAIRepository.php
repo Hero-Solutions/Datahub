@@ -89,11 +89,11 @@ class OAIRepository implements InterfaceRepository
     }
 
     public function listRecords(
-        $metadataFormat = null,
-        $from = null,
-        $until = null,
-        $set = null,
-        $offset = 0
+        ?string $metadataFormat = null,
+        ?DateTime $from = null,
+        ?DateTime $until = null,
+        ?string $set = null,
+        int $offset = 0
     ): RecordList {
         $limit = $this->paginationSize;
 
