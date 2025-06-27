@@ -87,7 +87,7 @@ class RecordRepository extends DocumentRepository
      * @throws MongoDBException
      */
     public function findByBetweenFromUntil(mixed $from = null, mixed $until = null,
-                                           int   $limit = null, int $offset = null,
+                                           ?int   $limit = null, ?int $offset = null,
                                            bool  $count = false): array
     {
         $builder = $this->createQueryBuilder('Record');
