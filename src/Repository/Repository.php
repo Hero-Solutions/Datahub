@@ -117,10 +117,10 @@ class Repository implements InterfaceRepository
      *
      * @return RecordList|OaiRecordList
      */
-    public function listRecords($metadataFormat = null,
-                                DateTime $from = null,
-                                DateTime $until = null,
-                                $set = null): RecordList|OaiRecordList
+    public function listRecords(?string $metadataFormat = null,
+                                ?DateTime $from = null,
+                                ?DateTime $until = null,
+                                ?string $set = null): RecordList|OaiRecordList
     {
         return $this->listRecordsWithOffset($metadataFormat, $from, $until, $set);
     }
