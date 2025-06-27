@@ -3752,24 +3752,24 @@
         },
         {
             "name": "picturae/oai-pmh",
-            "version": "v1.0.1",
+            "version": "v1.0.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Hero-Solutions/oai-pmh.git",
-                "reference": "00bae0009c49546e78a60e82b5185202142d2896"
+                "reference": "3079e5ac25febf6345832df925bb1c6d7fe7220d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Hero-Solutions/oai-pmh/zipball/00bae0009c49546e78a60e82b5185202142d2896",
-                "reference": "00bae0009c49546e78a60e82b5185202142d2896",
+                "url": "https://api.github.com/repos/Hero-Solutions/oai-pmh/zipball/3079e5ac25febf6345832df925bb1c6d7fe7220d",
+                "reference": "3079e5ac25febf6345832df925bb1c6d7fe7220d",
                 "shasum": ""
             },
             "require": {
+                "ext-dom": "*",
                 "guzzlehttp/psr7": "^1.2 || ^2.4",
                 "psr/http-message": "^1.0"
             },
             "require-dev": {
-                "ext-dom": "*",
                 "jameshalsall/licenser": "dev-master",
                 "laminas/laminas-diactoros": "^1.1 || ^2.0",
                 "php-coveralls/php-coveralls": "^1.1 || ^2.5",
@@ -3798,9 +3798,9 @@
             ],
             "description": "Picturae OAI-PMH package. Can be used to create a OAI endpoint",
             "support": {
-                "source": "https://github.com/Hero-Solutions/oai-pmh/tree/v1.0.1"
+                "source": "https://github.com/Hero-Solutions/oai-pmh/tree/v1.0.2"
             },
-            "time": "2025-06-27T10:44:49+00:00"
+            "time": "2025-06-27T11:10:05+00:00"
         },
         {
             "name": "psr/cache",

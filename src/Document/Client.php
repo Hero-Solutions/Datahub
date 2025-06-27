@@ -28,8 +28,8 @@ class Client
     #[ODM\ReferenceOne(targetDocument: User::class)]
     private ?UserInterface $user = null;
 
-    #[ODM\Field(type: 'string', nullable: true)]
-    private ?string $redirectUris = '';
+    #[ODM\Field(type: 'collection', nullable: true)]
+    private ?array $redirectUris = [];
 
     #[ODM\Field(type: 'collection')]
     private array $allowedGrantTypes = [];
@@ -89,12 +89,12 @@ class Client
         return $this->user;
     }
 
-    public function setRedirectUris(?string $uris): void
+    public function setRedirectUris(?array $uris): void
     {
         $this->redirectUris = $uris;
     }
 
-    public function getRedirectUris(): ?string
+    public function getRedirectUris(): ?array
     {
         return $this->redirectUris;
     }

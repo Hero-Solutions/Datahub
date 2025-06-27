@@ -11,7 +11,9 @@ class ClientEditAssembler
         $clientEditData = new ClientEditData();
 
         $clientEditData->setApplicationName($client->getApplicationName());
-        $clientEditData->setRedirectUris($client->getRedirectUris());
+        $redirectUris = $client->getRedirectUris();
+        $redirectUris = array_shift($redirectUris);
+        $clientEditData->setRedirectUris($redirectUris);
         $clientEditData->setAllowedGrantTypes($client->getAllowedGrantTypes());
         $clientEditData->setUser($client->getUser());
 
@@ -21,7 +23,7 @@ class ClientEditAssembler
     public function updateEntity(Client $client, ClientEditData $clientEditData): Client
     {
         $client->setApplicationName($clientEditData->getApplicationName());
-        $client->setRedirectUris($clientEditData->getRedirectUris());
+        $client->setRedirectUris([$clientEditData->getRedirectUris()]);
         $client->setAllowedGrantTypes($clientEditData->getAllowedGrantTypes());
         $client->setUser($clientEditData->getUser());
 

@@ -42,7 +42,7 @@ class ClientCreateAssembler
     public function updateProfile(Client $client, ClientCreateData $clientCreateData): Client
     {
         $client->setApplicationName($clientCreateData->getApplicationName());
-        $client->setRedirectUris($clientCreateData->getRedirectUris());
+        $client->setRedirectUris([$clientCreateData->getRedirectUris()]);
         $client->setAllowedGrantTypes($clientCreateData->getAllowedGrantTypes());
         $client->setUser($clientCreateData->getUser());
 

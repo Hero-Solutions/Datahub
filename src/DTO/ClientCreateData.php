@@ -17,8 +17,8 @@ class ClientCreateData
     )]
     private ?string $applicationName = null;
 
-    #[Assert\Type('string')]
-    private string $redirectUris = '';
+    #[Assert\Type('array')]
+    private array $redirectUris = [];
 
     #[Assert\NotBlank]
     #[Assert\Type('array')]
@@ -36,12 +36,12 @@ class ClientCreateData
         $this->applicationName = $applicationName;
     }
 
-    public function getRedirectUris(): string
+    public function getRedirectUris(): array
     {
         return $this->redirectUris;
     }
 
-    public function setRedirectUris(string $redirectUris): void
+    public function setRedirectUris(array $redirectUris): void
     {
         $this->redirectUris = $redirectUris;
     }
