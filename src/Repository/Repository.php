@@ -214,7 +214,7 @@ class Repository implements InterfaceRepository
      *
      * @return MetadataFormatType[]
      */
-    public function listMetadataFormats(?string $identifier = null): array
+    public function listMetadataFormats($identifier = null): array
     {
         $formats = [];
         $formats[] = new ImplementationMetadataFormatType(
