@@ -14,9 +14,9 @@ class OAuthUserRepository implements UserRepositoryInterface
     private DocumentManager $documentManager;
     private UserPasswordHasherInterface $passwordHasher;
 
-    public function __construct(DocumentManager $dm, UserPasswordHasherInterface $hasher) {
-        $this->documentManager = $dm;
-        $this->passwordHasher = $hasher;
+    public function __construct(DocumentManager $documentManager, UserPasswordHasherInterface $passwordHasher) {
+        $this->documentManager = $documentManager;
+        $this->passwordHasher = $passwordHasher;
     }
 
 
