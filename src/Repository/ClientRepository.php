@@ -17,7 +17,7 @@ class ClientRepository implements ClientRepositoryInterface
 
     public function getClientEntity($clientIdentifier): ?ClientEntityInterface
     {
-        $client = $this->dm->getRepository(Client::class)->findOneBy(['identifier' => $clientIdentifier]);
+        $client = $this->dm->getRepository(Client::class)->findOneBy(['randomId' => $clientIdentifier]);
 
         if (!$client) {
             return null;
@@ -28,7 +28,7 @@ class ClientRepository implements ClientRepositoryInterface
 
     public function validateClient($clientIdentifier, $clientSecret, $grantType): bool
     {
-        $client = $this->dm->getRepository(Client::class)->findOneBy(['identifier' => $clientIdentifier]);
+        $client = $this->dm->getRepository(Client::class)->findOneBy(['randomId' => $clientIdentifier]);
 
         if (!$client) {
             return false;
