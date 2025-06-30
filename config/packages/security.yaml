@@ -15,11 +15,18 @@ security:
 
     firewalls:
         oauth_token:
+            pattern: ^/oauth/token
+            security: false
+
+        oauth_v2_token:
             pattern: ^/oauth/v2/token
             security: false
 
         oauth_authorize:
-            pattern: ^/oauth/v2/auth
+            pattern: ^/oauth/authorize
+            stateless: true
+            custom_authenticators:
+                - App\Security\LoginFormAuthenticator
             logout:
                 path: /logout
 
@@ -64,6 +71,9 @@ security:
         - { path: ^/admin, roles: ROLE_ADMIN }
         - { path: ^/profile, roles: ROLE_CONSUMER }
         - { path: ^/login, roles: PUBLIC_ACCESS }
+        - { path: ^/oauth/token, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+        - { path: ^/oauth/v2/token, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+        - { path: ^/oauth/authorize, roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/, roles: PUBLIC_ACCESS }
 
 when@test:
