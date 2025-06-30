@@ -20,7 +20,7 @@ class LegacyOAuthTokenController extends AbstractController
         $url = $router->generate('oauth2_token');
         $subRequest = Request::create(
             $url,
-            'GET',
+            'POST',
             $request->query->all(),
             $request->cookies->all(),
             [],
