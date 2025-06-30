@@ -39,7 +39,7 @@ datahub_shared:
 oauth_token:
     path: /oauth/v2/token
     controller: League\Bundle\OAuth2ServerBundle\Controller\TokenController::indexAction
-    methods: [POST]
+    methods: [GET,POST]
 
 oauth_authorize:
     path: /oauth/v2/auth
