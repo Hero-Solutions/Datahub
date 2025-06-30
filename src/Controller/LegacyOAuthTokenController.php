@@ -17,7 +17,7 @@ class LegacyOAuthTokenController extends AbstractController
         HttpKernelInterface $httpKernel,
         RouterInterface $router
     ): Response {
-        $url = $router->generate('league_oauth2_server_token');
+        $url = $router->generate('oauth2_token');
         $subRequest = Request::create(
             $url,
             'GET',
