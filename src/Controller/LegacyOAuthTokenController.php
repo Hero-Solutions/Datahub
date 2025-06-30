@@ -17,14 +17,18 @@ class LegacyOAuthTokenController extends AbstractController
         HttpKernelInterface $httpKernel,
         RouterInterface $router
     ): Response {
+        $server = $request->server->all();
+        $server['REQUEST_METHOD'] = 'POST';
+        $params = $request->query->all();
+
         $url = $router->generate('oauth2_token');
         $subRequest = Request::create(
             $url,
             'POST',
-            $request->query->all(),
+            $params,
             $request->cookies->all(),
             [],
-            $request->server->all(),
+            $server,
             $request->getContent()
         );
 

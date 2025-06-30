@@ -36,6 +36,7 @@ services:
     App\Security\OAuthUserRepository:
         arguments:
             $documentManager: '@doctrine_mongodb.odm.document_manager'
+            $passwordHasher: '@security.password_hasher'
         public: true
 
     League\OAuth2\Server\Repositories\UserRepositoryInterface: '@App\Security\OAuthUserRepository'

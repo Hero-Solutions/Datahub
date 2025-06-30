@@ -3,11 +3,12 @@
 namespace App\Document;
 
 use Doctrine\ODM\MongoDB\Mapping\Annotations as ODM;
+use League\OAuth2\Server\Entities\UserEntityInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ODM\Document(collection: 'Users')]
-class User implements UserInterface, PasswordAuthenticatedUserInterface
+class User implements UserInterface, UserEntityInterface, PasswordAuthenticatedUserInterface
 {
     #[ODM\Id]
     private ?string $id = null;
@@ -40,6 +41,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $resetToken = null;
 
     public function getId(): ?string
+    {
+        return (string)$this->id;
+    }
+
+    public function getIdentifier(): ?string
     {
         return $this->id;
     }
