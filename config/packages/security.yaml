@@ -14,6 +14,24 @@ security:
 #                property: email
 
     firewalls:
+        oauth_token:
+            pattern: ^/oauth/v2/token
+            security: false
+
+        oauth_authorize:
+            pattern: ^/oauth/v2/auth
+            # Optioneel: voeg login toe
+            custom_authenticators:
+                - App\Security\YourLoginAuthenticator
+            logout:
+                path: /logout
+
+        api:
+            pattern: ^/api
+            stateless: true
+            custom_authenticators:
+                - league.oauth2_server.resource_server  # 🔑 Access token validator
+            provider: app_user_provider
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
