@@ -19,6 +19,7 @@ class ProfileEditAssembler
         $dto->setFirstName($user->getFirstName());
         $dto->setLastName($user->getLastName());
         $dto->setEnabled($user->isEnabled());
+        $dto->setConfirmationToken($user->getConfirmationToken());
         $dto->setRoles($user->getRoles());
 
         return $dto;
