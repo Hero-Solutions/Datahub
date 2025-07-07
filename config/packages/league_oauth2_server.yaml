@@ -11,7 +11,10 @@ league_oauth2_server:
         available: ['email']
         default: ['email']
     persistence:
-        in_memory: null
+        service:
+            client_repository: 'App\Repository\ClientRepository'
+            user_repository: 'App\Security\OAuthUserRepository'
+            access_token_repository: 'App\Repository\AccessTokenRepository'
 
 when@test:
     league_oauth2_server:

@@ -7,7 +7,6 @@ use Doctrine\ODM\MongoDB\DocumentManager;
 use League\OAuth2\Server\Entities\UserEntityInterface;
 use League\OAuth2\Server\Repositories\UserRepositoryInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-use Symfony\Component\PasswordHasher\PasswordHasherInterface;
 
 class OAuthUserRepository implements UserRepositoryInterface
 {
@@ -19,7 +18,6 @@ class OAuthUserRepository implements UserRepositoryInterface
         $this->passwordHasher = $passwordHasher;
     }
 
-
     public function getUserEntityByUserCredentials($username, $password, $grantType, $clientEntity): ?UserEntityInterface
     {
         $user = $this->documentManager->getRepository(User::class)->findOneBy(['username' => $username]);
@@ -28,6 +26,6 @@ class OAuthUserRepository implements UserRepositoryInterface
             return null;
         }
 
-        return new $user;
+        return new UserEntity($user->getId());
     }
 }
