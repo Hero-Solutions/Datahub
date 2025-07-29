@@ -21,6 +21,7 @@ class ClientRepository extends DocumentRepository implements ClientRepositoryInt
 
     public function validateClient($clientIdentifier, $clientSecret, $grantType): bool
     {
+        /** @var Client $client **/
         $client = $this->findOneBy(['randomId' => $clientIdentifier]);
 
         if (!$client) {
@@ -31,7 +32,7 @@ class ClientRepository extends DocumentRepository implements ClientRepositoryInt
             return false;
         }
 
-        if ($client->getAllowedGrants() && !in_array($grantType, $client->getAllowedGrants(), true)) {
+        if ($client->getAllowedGrantTypes() && !in_array($grantType, $client->getAllowedGrantTypes(), true)) {
             return false;
         }
 

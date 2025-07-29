@@ -23,6 +23,7 @@ class UserRepository extends DocumentRepository implements UserRepositoryInterfa
 
     public function getUserEntityByUserCredentials($username, $password, $grantType, $clientEntity): ?UserEntityInterface
     {
+        /** @var User $user **/
         $user = $this->findOneBy(['username' => $username]);
 
         if (!$user || !$user->isEnabled() || !$this->passwordHasher->isPasswordValid($user, $password)) {
@@ -34,6 +35,7 @@ class UserRepository extends DocumentRepository implements UserRepositoryInterfa
 
     public function loadUserByIdentifier(string $identifier): UserInterface
     {
+        /** @var User $user **/
         $user = $this->findOneBy(['username' => $identifier]);
 
         if (!$user) {
