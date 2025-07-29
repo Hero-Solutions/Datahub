@@ -2,12 +2,12 @@
 
 namespace App\Document;
 
+use App\Repository\SetRepository;
 use Doctrine\ODM\MongoDB\Mapping\Annotations as ODM;
 use Gedmo\Mapping\Annotation as Gedmo;
 use JMS\Serializer\Annotation as Serializer;
-use Hateoas\Configuration\Annotation as Hateoas;
 
-#[ODM\Document(collection: "Sets", repositoryClass: "App\\Repository\\SetRepository")]
+#[ODM\Document(collection: "Sets", repositoryClass: SetRepository::class)]
 #[Serializer\XmlRoot("set")]
 class Set
 {

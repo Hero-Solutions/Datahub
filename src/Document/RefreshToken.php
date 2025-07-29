@@ -2,7 +2,7 @@
 
 namespace App\Document;
 
-use App\Repository\AccessTokenRepository;
+use App\Repository\RefreshTokenRepository;
 use Doctrine\ODM\MongoDB\Mapping\Annotations as ODM;
 
 #[ODM\Document(collection: 'RefreshToken', repositoryClass: RefreshTokenRepository::class)]

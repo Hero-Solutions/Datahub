@@ -2,13 +2,14 @@
 
 namespace App\Document;
 
+use App\Repository\ClientRepository;
 use DateTime;
 use Doctrine\ODM\MongoDB\Mapping\Annotations as ODM;
 use Gedmo\Mapping\Annotation;
 use League\OAuth2\Server\Entities\ClientEntityInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
-#[ODM\Document(collection: 'Client', repositoryClass: 'App\Security\OAuthClientRepository')]
+#[ODM\Document(collection: 'Client', repositoryClass: ClientRepository::class)]
 class Client implements ClientEntityInterface
 {
     #[ODM\Id(strategy: 'AUTO')]

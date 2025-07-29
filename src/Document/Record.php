@@ -2,15 +2,16 @@
 
 namespace App\Document;
 
+use App\Repository\RecordRepository;
 use Doctrine\ODM\MongoDB\Mapping\Annotations as ODM;
-use Gedmo\Mapping\Annotation as Gedmo;
+use Gedmo\Mapping\Annotation;
 use JMS\Serializer\Annotation\XmlRoot;
 use JMS\Serializer\Annotation\Groups;
 use Hateoas\Configuration\Annotation\Relation;
 use Hateoas\Configuration\Annotation\Exclusion;
 use DateTime;
 
-#[ODM\Document(collection: "Records", repositoryClass: "App\\Repository\\RecordRepository")]
+#[ODM\Document(collection: "Records", repositoryClass: RecordRepository::class)]
 #[XmlRoot("record")]
 #[Relation(
     "self",
@@ -23,11 +24,11 @@ class Record
     private string $id;
 
     #[ODM\Field(type: "date")]
-    #[Gedmo\Timestampable(on: "create")]
+    #[Annotation\Timestampable(on: "create")]
     private DateTime $created;
 
     #[ODM\Field(type: "date")]
-    #[Gedmo\Timestampable(on: "update")]
+    #[Annotation\Timestampable(on: "update")]
     private DateTime $updated;
 
     #[ODM\Field(type: "collection")]

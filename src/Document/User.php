@@ -2,12 +2,13 @@
 
 namespace App\Document;
 
+use App\Repository\UserRepository;
 use Doctrine\ODM\MongoDB\Mapping\Annotations as ODM;
 use League\OAuth2\Server\Entities\UserEntityInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
-#[ODM\Document(collection: 'Users')]
+#[ODM\Document(collection: 'Users', repositoryClass: UserRepository::class)]
 class User implements UserInterface, PasswordAuthenticatedUserInterface, UserEntityInterface
 {
     #[ODM\Id]
