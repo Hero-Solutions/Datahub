@@ -46,7 +46,7 @@ services:
         tags: ['doctrine_mongodb.odm.repository_service']
 
     App\Repository\ClientRepository:
-        repository: true
+        public: true
 
     League\OAuth2\Server\Repositories\ClientRepositoryInterface: '@App\Repository\ClientRepository'
 
