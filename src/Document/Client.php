@@ -5,10 +5,11 @@ namespace App\Document;
 use DateTime;
 use Doctrine\ODM\MongoDB\Mapping\Annotations as ODM;
 use Gedmo\Mapping\Annotation;
+use League\OAuth2\Server\Entities\ClientEntityInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
-#[ODM\Document(collection: 'Client', repositoryClass: 'App\Repository\ClientRepository')]
-class Client
+#[ODM\Document(collection: 'Client', repositoryClass: 'App\Security\OAuthClientRepository')]
+class Client implements ClientEntityInterface
 {
     #[ODM\Id(strategy: 'AUTO')]
     private string $id;
@@ -132,5 +133,25 @@ class Client
     public function getPublicId(): string
     {
         return $this->randomId;
+    }
+
+    public function getIdentifier()
+    {
+        return $this->randomId;
+    }
+
+    public function getName()
+    {
+        return $this->applicationName;
+    }
+
+    public function getRedirectUri()
+    {
+        return !empty($this->redirectUris) ? $this->redirectUris[0] : '';
+    }
+
+    public function isConfidential()
+    {
+        return true;
     }
 }

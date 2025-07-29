@@ -33,13 +33,27 @@ services:
         tags:
             - { name: doctrine.mongodb.odm.event_subscriber }
 
-    App\Security\OAuthUserRepository:
+    App\Repository\UserRepository:
         arguments:
             $documentManager: '@doctrine_mongodb.odm.document_manager'
             $passwordHasher: '@security.password_hasher'
         public: true
 
-    League\OAuth2\Server\Repositories\UserRepositoryInterface: '@App\Security\OAuthUserRepository'
+    League\OAuth2\Server\Repositories\UserRepositoryInterface: '@App\Repository\UserRepository'
+
+    App\Repository\ClientRepository:
+        arguments:
+            $documentManager: '@doctrine_mongodb.odm.document_manager'
+        public: true
+
+    League\OAuth2\Server\Repositories\ClientRepositoryInterface: '@App\Repository\ClientRepository'
+
+    App\Repository\AccessTokenRepository:
+        arguments:
+            $documentManager: '@doctrine_mongodb.odm.document_manager'
+        public: true
+
+    League\OAuth2\Server\Repositories\AccessTokenRepositoryInterface: '@App\Repository\AccessTokenRepository'
 
     datahub.core.menu_builder:
         class: App\Menu\MenuBuilder

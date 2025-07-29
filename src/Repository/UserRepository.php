@@ -2,21 +2,60 @@
 
 namespace App\Repository;
 
-use Doctrine\ODM\MongoDB\Repository\DocumentRepository;
+use Doctrine\ODM\MongoDB\DocumentManager;
 use App\Document\User;
+use League\OAuth2\Server\Entities\UserEntityInterface;
+use League\OAuth2\Server\Repositories\UserRepositoryInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Security\Core\Exception\UserNotFoundException;
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Security\Core\User\UserProviderInterface;
 
-class UserRepository extends DocumentRepository
+class UserRepository implements UserRepositoryInterface, UserProviderInterface
 {
-    /**
-     * Return all stored users.
-     *
-     * @return iterable<User>
-     */
-    public function getAll(): iterable
+    private DocumentManager $documentManager;
+    private UserPasswordHasherInterface $passwordHasher;
+
+    public function __construct(DocumentManager $documentManager, UserPasswordHasherInterface $passwordHasher) {
+        $this->documentManager = $documentManager;
+        $this->passwordHasher = $passwordHasher;
+    }
+
+    public function getUserEntityByUserCredentials($username, $password, $grantType, $clientEntity): ?UserEntityInterface
     {
-        return $this->createQueryBuilder()
-            ->getQuery()
-            ->execute();
+        $user = $this->documentManager->getRepository(User::class)->findOneBy(['username' => $username]);
+
+        if (!$user || !$user->isEnabled() || !$this->passwordHasher->isPasswordValid($user, $password)) {
+            return null;
+        }
+
+        return $user;
+    }
+
+    public function loadUserByIdentifier(string $identifier): UserInterface
+    {
+        $user = $this->documentManager->getRepository(User::class)->findOneBy(['username' => $identifier]);
+
+        if (!$user) {
+            throw new UserNotFoundException(sprintf('User "%s" not found.', $identifier));
+        }
+
+        return $user;
+    }
+
+    public function refreshUser(UserInterface $user): UserInterface
+    {
+        return $this->loadUserByIdentifier($user->getUserIdentifier());
+    }
+
+    public function supportsClass(string $class): bool
+    {
+        return $class === User::class;
+    }
+
+    public function getAll(): array
+    {
+        return $this->documentManager->getRepository(User::class)->findAll();
     }
 
     /**
@@ -27,7 +66,7 @@ class UserRepository extends DocumentRepository
      */
     public function findByConfirmationToken(string $token): ?User
     {
-        return $this->createQueryBuilder()
+        return $this->documentManager->createQueryBuilder()
             ->field('confirmationToken')->equals($token)
             ->getQuery()
             ->getSingleResult();
@@ -40,7 +79,7 @@ class UserRepository extends DocumentRepository
      */
     public function getAdmin(): ?User
     {
-        return $this->createQueryBuilder()
+        return $this->documentManager->createQueryBuilder()
             ->field('roles')->equals('ROLE_ADMIN')
             ->getQuery()
             ->getSingleResult();
@@ -53,7 +92,7 @@ class UserRepository extends DocumentRepository
      */
     public function count(): int
     {
-        return $this->createQueryBuilder()
+        return $this->documentManager->createQueryBuilder()
             ->count()
             ->getQuery()
             ->execute();

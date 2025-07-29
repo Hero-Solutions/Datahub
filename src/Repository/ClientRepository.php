@@ -2,33 +2,27 @@
 
 namespace App\Repository;
 
-use League\OAuth2\Server\Repositories\ClientRepositoryInterface;
-use League\OAuth2\Server\Entities\ClientEntityInterface;
-use App\Document\Client;
 use Doctrine\ODM\MongoDB\DocumentManager;
+use App\Document\Client;
+use League\OAuth2\Server\Entities\ClientEntityInterface;
+use League\OAuth2\Server\Repositories\ClientRepositoryInterface;
 
 class ClientRepository implements ClientRepositoryInterface
 {
-    private DocumentManager $dm;
+    private DocumentManager $documentManager;
 
-    public function __construct(DocumentManager $dm) {
-        $this->dm = $dm;
+    public function __construct(DocumentManager $documentManager) {
+        $this->documentManager = $documentManager;
     }
 
     public function getClientEntity($clientIdentifier): ?ClientEntityInterface
     {
-        $client = $this->dm->getRepository(Client::class)->findOneBy(['randomId' => $clientIdentifier]);
-
-        if (!$client) {
-            return null;
-        }
-
-        return $client;
+        return $this->documentManager->getRepository(Client::class)->findOneBy(['randomId' => $clientIdentifier]);
     }
 
     public function validateClient($clientIdentifier, $clientSecret, $grantType): bool
     {
-        $client = $this->dm->getRepository(Client::class)->findOneBy(['randomId' => $clientIdentifier]);
+        $client = $this->documentManager->getRepository(Client::class)->findOneBy(['randomId' => $clientIdentifier]);
 
         if (!$client) {
             return false;
@@ -43,5 +37,18 @@ class ClientRepository implements ClientRepositoryInterface
         }
 
         return true;
+    }
+
+    /**
+     * Return all stored users.
+     *
+     * @return iterable<Client>
+     */
+    public function getAll(): iterable
+    {
+        return $this->documentManager
+            ->createQueryBuilder()
+            ->getQuery()
+            ->execute();
     }
 }

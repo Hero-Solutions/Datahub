@@ -2,40 +2,43 @@
 
 namespace App\Document;
 
+use App\Repository\AccessTokenRepository;
 use Doctrine\ODM\MongoDB\Mapping\Annotations as ODM;
-use Symfony\Component\Security\Core\User\UserInterface;
 
-/**
- * @ODM\Document(collection="refresh_tokens")
- */
+#[ODM\Document(collection: 'RefreshToken', repositoryClass: RefreshTokenRepository::class)]
 class RefreshToken
 {
-    /**
-     * @ODM\Id(strategy="AUTO")
-     */
+    #[ODM\Id(strategy: 'AUTO')]
     private string $id;
 
-    /**
-     * @ODM\Field(type="string")
-     */
+    #[ODM\Field(type: 'string')]
     private string $token;
 
-    /**
-     * @ODM\Field(type="date")
-     */
-    private \DateTime $expiresAt;
+    #[ODM\Field(type: 'int')]
+    private int $expiresAt;
 
-    /**
-     * @ODM\ReferenceOne(targetDocument=Client::class, inversedBy="refreshTokens")
-     */
+    #[ODM\Field(type: 'string')]
+    private string $scope;
+
+    #[ODM\ReferenceOne(targetDocument: Client::class, inversedBy: 'accessTokens')]
     private Client $client;
 
-    /**
-     * @ODM\ReferenceOne(targetDocument=User::class)
-     */
-    private UserInterface $user;
+    #[ODM\ReferenceOne(targetDocument: User::class)]
+    private User $user;
 
-    // Getters and setters
+    public function __construct(
+        string $token,
+        int $expiresAt,
+        string $scope,
+        Client $client,
+        User $user
+    ) {
+        $this->token = $token;
+        $this->expiresAt = $expiresAt;
+        $this->scope = $scope;
+        $this->client = $client;
+        $this->user = $user;
+    }
 
     public function getId(): string
     {
@@ -47,21 +50,29 @@ class RefreshToken
         return $this->token;
     }
 
-    public function setToken(string $token): self
+    public function setToken(string $token): void
     {
         $this->token = $token;
-        return $this;
     }
 
-    public function getExpiresAt(): \DateTime
+    public function getExpiresAt(): int
     {
         return $this->expiresAt;
     }
 
-    public function setExpiresAt(\DateTime $expiresAt): self
+    public function getScope(): string
+    {
+        return $this->scope;
+    }
+
+    public function setScope(string $scope): void
+    {
+        $this->scope = $scope;
+    }
+
+    public function setExpiresAt(int $expiresAt): void
     {
         $this->expiresAt = $expiresAt;
-        return $this;
     }
 
     public function getClient(): Client
@@ -69,20 +80,18 @@ class RefreshToken
         return $this->client;
     }
 
-    public function setClient(Client $client): self
+    public function setClient(Client $client): void
     {
         $this->client = $client;
-        return $this;
     }
 
-    public function getUser(): UserInterface
+    public function getUser(): User
     {
         return $this->user;
     }
 
-    public function setUser(UserInterface $user): self
+    public function setUser(User $user): void
     {
         $this->user = $user;
-        return $this;
     }
 }

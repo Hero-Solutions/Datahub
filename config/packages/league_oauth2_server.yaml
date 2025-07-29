@@ -3,18 +3,20 @@ league_oauth2_server:
         private_key: '%env(resolve:OAUTH_PRIVATE_KEY)%'
         private_key_passphrase: '%env(resolve:OAUTH_PASSPHRASE)%'
         encryption_key: '%env(resolve:OAUTH_ENCRYPTION_KEY)%'
+        encryption_key_type: plain
+        enable_client_credentials_grant: true
         enable_password_grant: true
+        enable_refresh_token_grant: true
         enable_auth_code_grant: true
+        persist_access_token: true
     resource_server:
         public_key: '%env(resolve:OAUTH_PUBLIC_KEY)%'
     scopes:
         available: ['email']
         default: ['email']
     persistence:
-        service:
-            client_repository: 'App\Repository\ClientRepository'
-            user_repository: 'App\Security\OAuthUserRepository'
-            access_token_repository: 'App\Repository\AccessTokenRepository'
+        doctrine:
+            entity_manager: default
 
 when@test:
     league_oauth2_server:

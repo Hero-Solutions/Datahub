@@ -8,7 +8,7 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ODM\Document(collection: 'Users')]
-class User implements UserInterface, UserEntityInterface, PasswordAuthenticatedUserInterface
+class User implements UserInterface, PasswordAuthenticatedUserInterface, UserEntityInterface
 {
     #[ODM\Id]
     private ?string $id = null;

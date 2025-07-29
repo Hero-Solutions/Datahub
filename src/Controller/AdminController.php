@@ -2,22 +2,21 @@
 
 namespace App\Controller;
 
-use App\Security\UserProvider;
+use App\Repository\UserRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Twig\Environment;
 
 class AdminController extends AbstractController
 {
-    private UserProvider $userProvider;
+    private UserRepository $userRepository;
     private Environment $twig;
 
-    public function __construct(UserProvider $userProvider, Environment $twig)
+    public function __construct(UserRepository $userRepository, Environment $twig)
     {
-        $this->userProvider = $userProvider;
+        $this->userRepository = $userRepository;
         $this->twig = $twig;
     }
 
@@ -25,7 +24,7 @@ class AdminController extends AbstractController
     #[IsGranted('ROLE_ADMIN')]
     public function index(): Response
     {
-        $users = $this->userProvider->getAll();
+        $users = $this->userRepository->getAll();
 
         return new Response(
             $this->twig->render('user/admin/index.html.twig', [
