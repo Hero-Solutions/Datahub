@@ -10,9 +10,9 @@ use Doctrine\ODM\MongoDB\Repository\DocumentRepository;
 
 class RecordRepository extends DocumentRepository
 {
-    public function __construct(DocumentManager $dm)
+    public function __construct(DocumentManager $documentManager)
     {
-        parent::__construct($dm, $dm->getUnitOfWork(), $dm->getClassMetadata(Record::class));
+        parent::__construct($documentManager, $documentManager->getUnitOfWork(), $documentManager->getClassMetadata(Record::class));
     }
 
     public function findOneByProperty(string $field, string $value): ?Record

@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use Doctrine\ODM\MongoDB\DocumentManager;
 use App\Document\User;
+use Doctrine\ODM\MongoDB\Repository\DocumentRepository;
 use League\OAuth2\Server\Entities\UserEntityInterface;
 use League\OAuth2\Server\Repositories\UserRepositoryInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -11,19 +12,18 @@ use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
 
-class UserRepository implements UserRepositoryInterface, UserProviderInterface
+class UserRepository extends DocumentRepository implements UserRepositoryInterface, UserProviderInterface
 {
-    private DocumentManager $documentManager;
     private UserPasswordHasherInterface $passwordHasher;
 
     public function __construct(DocumentManager $documentManager, UserPasswordHasherInterface $passwordHasher) {
-        $this->documentManager = $documentManager;
         $this->passwordHasher = $passwordHasher;
+        parent::__construct($documentManager, $documentManager->getUnitOfWork(), $documentManager->getClassMetadata(User::class));
     }
 
     public function getUserEntityByUserCredentials($username, $password, $grantType, $clientEntity): ?UserEntityInterface
     {
-        $user = $this->documentManager->getRepository(User::class)->findOneBy(['username' => $username]);
+        $user = $this->findOneBy(['username' => $username]);
 
         if (!$user || !$user->isEnabled() || !$this->passwordHasher->isPasswordValid($user, $password)) {
             return null;
@@ -34,7 +34,7 @@ class UserRepository implements UserRepositoryInterface, UserProviderInterface
 
     public function loadUserByIdentifier(string $identifier): UserInterface
     {
-        $user = $this->documentManager->getRepository(User::class)->findOneBy(['username' => $identifier]);
+        $user = $this->findOneBy(['username' => $identifier]);
 
         if (!$user) {
             throw new UserNotFoundException(sprintf('User "%s" not found.', $identifier));
@@ -55,7 +55,7 @@ class UserRepository implements UserRepositoryInterface, UserProviderInterface
 
     public function getAll(): array
     {
-        return $this->documentManager->getRepository(User::class)->findAll();
+        return $this->findAll();
     }
 
     /**
@@ -66,7 +66,7 @@ class UserRepository implements UserRepositoryInterface, UserProviderInterface
      */
     public function findByConfirmationToken(string $token): ?User
     {
-        return $this->documentManager->createQueryBuilder()
+        return $this->createQueryBuilder()
             ->field('confirmationToken')->equals($token)
             ->getQuery()
             ->getSingleResult();
@@ -79,7 +79,7 @@ class UserRepository implements UserRepositoryInterface, UserProviderInterface
      */
     public function getAdmin(): ?User
     {
-        return $this->documentManager->createQueryBuilder()
+        return $this->createQueryBuilder()
             ->field('roles')->equals('ROLE_ADMIN')
             ->getQuery()
             ->getSingleResult();
@@ -92,7 +92,7 @@ class UserRepository implements UserRepositoryInterface, UserProviderInterface
      */
     public function count(): int
     {
-        return $this->documentManager->createQueryBuilder()
+        return $this->createQueryBuilder()
             ->count()
             ->getQuery()
             ->execute();

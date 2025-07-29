@@ -41,11 +41,9 @@ services:
 
     League\OAuth2\Server\Repositories\UserRepositoryInterface: '@App\Repository\UserRepository'
 
-    App\Repository\:
-        resource: '../src/Repository'
-        tags: ['doctrine_mongodb.odm.repository_service']
-
     App\Repository\ClientRepository:
+        arguments:
+            $documentManager: '@doctrine_mongodb.odm.document_manager'
         public: true
 
     League\OAuth2\Server\Repositories\ClientRepositoryInterface: '@App\Repository\ClientRepository'

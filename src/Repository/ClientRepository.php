@@ -2,16 +2,16 @@
 
 namespace App\Repository;
 
-use Doctrine\Bundle\MongoDBBundle\Repository\ServiceDocumentRepository;
 use App\Document\Client;
-use Doctrine\Persistence\ManagerRegistry;
+use Doctrine\ODM\MongoDB\DocumentManager;
+use Doctrine\ODM\MongoDB\Repository\DocumentRepository;
 use League\OAuth2\Server\Entities\ClientEntityInterface;
 use League\OAuth2\Server\Repositories\ClientRepositoryInterface;
 
-class ClientRepository extends ServiceDocumentRepository implements ClientRepositoryInterface
+class ClientRepository extends DocumentRepository implements ClientRepositoryInterface
 {
-    public function __construct(ManagerRegistry $registry) {
-        parent::__construct($registry, Client::class);
+    public function __construct(DocumentManager $documentManager) {
+        parent::__construct($documentManager, $documentManager->getUnitOfWork(), $documentManager->getClassMetadata(Client::class));
     }
 
     public function getClientEntity($clientIdentifier): ?ClientEntityInterface

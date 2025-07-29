@@ -4,21 +4,22 @@ namespace App\Repository;
 
 use App\Document\AccessToken;
 use App\Document\Client;
+use App\Document\Record;
 use App\Document\User;
 use DateTimeImmutable;
 use Doctrine\ODM\MongoDB\DocumentManager;
+use Doctrine\ODM\MongoDB\Repository\DocumentRepository;
 use InvalidArgumentException;
 use League\OAuth2\Server\Entities\AccessTokenEntityInterface;
 use League\OAuth2\Server\Entities\ClientEntityInterface;
 use League\OAuth2\Server\Repositories\AccessTokenRepositoryInterface;
 use MongoDB\BSON\ObjectId;
 
-class AccessTokenRepository implements AccessTokenRepositoryInterface
+class AccessTokenRepository extends DocumentRepository implements AccessTokenRepositoryInterface
 {
-    private DocumentManager $documentManager;
-
-    public function __construct(DocumentManager $documentManager) {
-        $this->documentManager = $documentManager;
+    public function __construct(DocumentManager $documentManager)
+    {
+        parent::__construct($documentManager, $documentManager->getUnitOfWork(), $documentManager->getClassMetadata(AccessToken::class));
     }
 
     public function getNewToken(ClientEntityInterface $clientEntity, array $scopes, $userIdentifier = null): AccessTokenEntityInterface
