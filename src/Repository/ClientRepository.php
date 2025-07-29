@@ -2,27 +2,26 @@
 
 namespace App\Repository;
 
-use Doctrine\ODM\MongoDB\DocumentManager;
+use Doctrine\Bundle\MongoDBBundle\Repository\ServiceDocumentRepository;
 use App\Document\Client;
+use Doctrine\Persistence\ManagerRegistry;
 use League\OAuth2\Server\Entities\ClientEntityInterface;
 use League\OAuth2\Server\Repositories\ClientRepositoryInterface;
 
-class ClientRepository implements ClientRepositoryInterface
+class ClientRepository extends ServiceDocumentRepository implements ClientRepositoryInterface
 {
-    private DocumentManager $documentManager;
-
-    public function __construct(DocumentManager $documentManager) {
-        $this->documentManager = $documentManager;
+    public function __construct(ManagerRegistry $registry) {
+        parent::__construct($registry, Client::class);
     }
 
     public function getClientEntity($clientIdentifier): ?ClientEntityInterface
     {
-        return $this->documentManager->getRepository(Client::class)->findOneBy(['randomId' => $clientIdentifier]);
+        return $this->findOneBy(['randomId' => $clientIdentifier]);
     }
 
     public function validateClient($clientIdentifier, $clientSecret, $grantType): bool
     {
-        $client = $this->documentManager->getRepository(Client::class)->findOneBy(['randomId' => $clientIdentifier]);
+        $client = $this->findOneBy(['randomId' => $clientIdentifier]);
 
         if (!$client) {
             return false;
@@ -46,8 +45,7 @@ class ClientRepository implements ClientRepositoryInterface
      */
     public function getAll(): iterable
     {
-        return $this->documentManager
-            ->createQueryBuilder()
+        return $this->createQueryBuilder()
             ->getQuery()
             ->execute();
     }

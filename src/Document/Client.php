@@ -136,22 +136,22 @@ class Client implements ClientEntityInterface
         return $this->randomId;
     }
 
-    public function getIdentifier()
+    public function getIdentifier(): string
     {
         return $this->randomId;
     }
 
-    public function getName()
+    public function getName(): string
     {
         return $this->applicationName;
     }
 
-    public function getRedirectUri()
+    public function getRedirectUri(): string
     {
         return !empty($this->redirectUris) ? $this->redirectUris[0] : '';
     }
 
-    public function isConfidential()
+    public function isConfidential(): bool
     {
         return true;
     }

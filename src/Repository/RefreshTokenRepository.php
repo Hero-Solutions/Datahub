@@ -2,13 +2,18 @@
 
 namespace App\Repository;
 
+use App\Document\Client;
 use App\Document\RefreshToken;
-use DateTime;
-use Doctrine\ODM\MongoDB\Repository\DocumentRepository;
+use Doctrine\Bundle\MongoDBBundle\Repository\ServiceDocumentRepository;
+use Doctrine\Persistence\ManagerRegistry;
 use MongoDB\BSON\ObjectId;
 
-class RefreshTokenRepository extends DocumentRepository
+class RefreshTokenRepository extends ServiceDocumentRepository
 {
+    public function __construct(ManagerRegistry $registry) {
+        parent::__construct($registry, RefreshToken::class);
+    }
+
     public function findOneByToken(string $token): ?RefreshToken
     {
         return $this->findOneBy(['token' => $token]);
