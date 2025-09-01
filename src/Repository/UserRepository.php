@@ -3,10 +3,15 @@
 namespace App\Repository;
 
 use App\Document\User;
+use Doctrine\ODM\MongoDB\DocumentManager;
 use Doctrine\ODM\MongoDB\Repository\DocumentRepository;
 
 class UserRepository extends DocumentRepository
 {
+    public function __construct(DocumentManager $documentManager)
+    {
+        parent::__construct($documentManager, $documentManager->getUnitOfWork(), $documentManager->getClassMetadata(User::class));
+    }
 
     public function getAll(): array
     {
