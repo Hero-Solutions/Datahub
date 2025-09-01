@@ -85,7 +85,7 @@ class RecordController extends AbstractController
         return new Response($json, Response::HTTP_OK, ['Content-Type' => 'application/hal+json']);
     }
 
-    #[FOS\Get('/data/{recordIds}', requirements: ['recordIds' => '.+?'])]
+    #[FOS\Get('/api/v1/data/{recordIds}', requirements: ['recordIds' => '.+?'])]
     #[FOS\View(serializerGroups: ['single'], serializerEnableMaxDepthChecks: true)]
     public function getRecordAction(Request $request, Record $record): Response
     {
@@ -102,7 +102,7 @@ class RecordController extends AbstractController
         return new Response($json, Response::HTTP_OK, ['Content-Type' => 'application/hal+json']);
     }
 
-    #[FOS\Post('/data')]
+    #[FOS\Post('/api/v1/data')]
     #[FOS\View(statusCode: 201, serializerGroups: ['single'], serializerEnableMaxDepthChecks: true)]
     public function postRecordAction(ParamFetcherInterface $paramFetcher, Request $request): Response
     {
@@ -138,7 +138,7 @@ class RecordController extends AbstractController
         ]);
     }
 
-    #[FOS\Put('/data/{id}', requirements: ['id' => '.+?'])]
+    #[FOS\Put('/api/v1/data/{id}', requirements: ['id' => '.+?'])]
     #[FOS\View(serializerGroups: ['single'], serializerEnableMaxDepthChecks: true)]
     public function putRecordAction(Request $request, string $id): Response
     {
@@ -183,7 +183,7 @@ class RecordController extends AbstractController
         return new Response('', Response::HTTP_NO_CONTENT);
     }
 
-    #[FOS\Delete('/data/{recordIds}', requirements: ['recordIds' => '.+?'])]
+    #[FOS\Delete('/api/v1/data/{recordIds}', requirements: ['recordIds' => '.+?'])]
     #[FOS\View(statusCode: 204)]
     public function deleteRecordAction(Request $request, Record $record): Response
     {
