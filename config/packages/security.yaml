@@ -7,6 +7,8 @@ security:
     providers:
         app_user_provider:
             id: App\Repository\UserRepository
+        oauth_user_provider:
+            id: App\Repository\OAuthUserRepository
 #        users_in_memory: { memory: null }
 #        app_user_provider:
 #            entity:
@@ -29,13 +31,14 @@ security:
                 - App\Security\LoginFormAuthenticator
             logout:
                 path: /logout
+            provider: app_user_provider
 
         api:
             pattern: ^/api
             stateless: true
             custom_authenticators:
                 - League\Bundle\OAuth2ServerBundle\Security\Authenticator\OAuth2Authenticator
-            provider: app_user_provider
+            provider: oauth_user_provider
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
