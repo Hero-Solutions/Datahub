@@ -55,6 +55,23 @@ services:
 
     League\OAuth2\Server\Repositories\AccessTokenRepositoryInterface: '@App\Repository\AccessTokenRepository'
 
+    App\Repository\RefreshTokenRepository:
+        arguments:
+            $documentManager: '@doctrine_mongodb.odm.document_manager'
+        public: true
+
+    League\OAuth2\Server\Repositories\RefreshTokenRepositoryInterface: '@App\Repository\RefreshTokenRepository'
+
+    App\Repository\ScopeRepository:
+        public: true
+
+    League\OAuth2\Server\Repositories\ScopeRepositoryInterface: '@App\Repository\ScopeRepository'
+
+    App\Repository\AuthCodeRepository:
+        public: true
+
+    League\OAuth2\Server\Repositories\AuthCodeRepositoryInterface: '@App\Repository\AuthCodeRepository'
+
     datahub.core.menu_builder:
         class: App\Menu\MenuBuilder
         arguments: ["@knp_menu.factory", "@security.authorization_checker", "@security.token_storage"]
