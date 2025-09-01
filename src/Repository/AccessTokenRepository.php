@@ -28,7 +28,7 @@ class AccessTokenRepository extends DocumentRepository implements AccessTokenRep
             throw new InvalidArgumentException('Expected instance of App\Document\Client.');
         }
 
-        $user = $this->documentManager->getRepository(User::class)->find($userIdentifier);
+        $user = $this->getDocumentManager()->getRepository(User::class)->find($userIdentifier);
 
         return new AccessToken(
             bin2hex(random_bytes(40)),
@@ -41,35 +41,35 @@ class AccessTokenRepository extends DocumentRepository implements AccessTokenRep
 
     public function persistNewAccessToken(AccessTokenEntityInterface $accessTokenEntity): void
     {
-        $this->documentManager->persist($accessTokenEntity);
-        $this->documentManager->flush();
+        $this->getDocumentManager()->persist($accessTokenEntity);
+        $this->getDocumentManager()->flush();
     }
 
     public function revokeAccessToken($tokenId): void
     {
-        $token = $this->documentManager->getRepository(AccessToken::class)->findOneBy(['token' => $tokenId]);
+        $token = $this->getDocumentManager()->getRepository(AccessToken::class)->findOneBy(['token' => $tokenId]);
 
         if ($token) {
-            $this->documentManager->remove($token);
-            $this->documentManager->flush();
+            $this->getDocumentManager()->remove($token);
+            $this->getDocumentManager()->flush();
         }
     }
 
     public function isAccessTokenRevoked($tokenId): bool
     {
-        $token = $this->documentManager->getRepository(AccessToken::class)->findOneBy(['token' => $tokenId]);
+        $token = $this->getDocumentManager()->getRepository(AccessToken::class)->findOneBy(['token' => $tokenId]);
 
         return $token === null;
     }
 
     public function findOneByToken(string $token): ?AccessToken
     {
-        return $this->documentManager->findOneBy(['token' => $token]);
+        return $this->getDocumentManager()->getRepository(AccessToken::class)->findOneBy(['token' => $token]);
     }
 
     public function removeExpiredTokens(): int
     {
-        $expired = $this->documentManager->createQueryBuilder(AccessToken::class)
+        $expired = $this->getDocumentManager()->createQueryBuilder(AccessToken::class)
             ->remove()
             ->field('expiresAt')->lt(time())
             ->getQuery()
@@ -80,7 +80,7 @@ class AccessTokenRepository extends DocumentRepository implements AccessTokenRep
 
     public function findByUserId(string $userId): array
     {
-        return $this->documentManager->createQueryBuilder()
+        return $this->getDocumentManager()->createQueryBuilder()
             ->field('user.$id')->equals(new ObjectId($userId))
             ->getQuery()
             ->execute()
