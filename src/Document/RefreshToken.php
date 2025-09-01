@@ -3,10 +3,13 @@
 namespace App\Document;
 
 use App\Repository\RefreshTokenRepository;
+use DateTimeImmutable;
 use Doctrine\ODM\MongoDB\Mapping\Annotations as ODM;
+use League\OAuth2\Server\Entities\AccessTokenEntityInterface;
+use League\OAuth2\Server\Entities\RefreshTokenEntityInterface;
 
 #[ODM\Document(collection: 'RefreshToken', repositoryClass: RefreshTokenRepository::class)]
-class RefreshToken
+class RefreshToken implements RefreshTokenEntityInterface
 {
     #[ODM\Id(strategy: 'AUTO')]
     private string $id;
@@ -17,6 +20,9 @@ class RefreshToken
     #[ODM\Field(type: 'int')]
     private int $expiresAt;
 
+    #[ODM\Field(type: 'bool')]
+    private bool $revoked;
+
     #[ODM\Field(type: 'string')]
     private string $scope;
 
@@ -26,19 +32,8 @@ class RefreshToken
     #[ODM\ReferenceOne(targetDocument: User::class)]
     private User $user;
 
-    public function __construct(
-        string $token,
-        int $expiresAt,
-        string $scope,
-        Client $client,
-        User $user
-    ) {
-        $this->token = $token;
-        $this->expiresAt = $expiresAt;
-        $this->scope = $scope;
-        $this->client = $client;
-        $this->user = $user;
-    }
+    #[ODM\ReferenceOne(targetDocument: AccessToken::class)]
+    private AccessToken $accessToken;
 
     public function getId(): string
     {
@@ -93,5 +88,49 @@ class RefreshToken
     public function setUser(User $user): void
     {
         $this->user = $user;
+    }
+
+    public function isRevoked(): bool
+    {
+        return $this->revoked;
+    }
+
+    public function revoke(): void
+    {
+        $this->revoked = true;
+    }
+
+    public function getIdentifier(): string
+    {
+        return $this->token;
+    }
+
+    public function setIdentifier($identifier): void
+    {
+        $this->token = $identifier;
+    }
+
+    public function getExpiryDateTime(): DateTimeImmutable
+    {
+        $expiresAt = new DateTimeImmutable();
+        $expiresAt->setTimestamp($this->expiresAt);
+        return $expiresAt;
+    }
+
+    public function setExpiryDateTime(DateTimeImmutable $dateTime): void
+    {
+        $this->expiresAt = $dateTime->getTimestamp();
+    }
+
+    public function setAccessToken(AccessTokenEntityInterface $accessToken): void
+    {
+        if($accessToken instanceof AccessToken) {
+            $this->accessToken = $accessToken;
+        }
+    }
+
+    public function getAccessToken(): AccessToken
+    {
+        return $this->accessToken;
     }
 }

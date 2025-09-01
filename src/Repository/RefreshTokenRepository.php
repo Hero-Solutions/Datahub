@@ -5,9 +5,11 @@ namespace App\Repository;
 use App\Document\RefreshToken;
 use Doctrine\ODM\MongoDB\DocumentManager;
 use Doctrine\ODM\MongoDB\Repository\DocumentRepository;
+use League\OAuth2\Server\Entities\RefreshTokenEntityInterface;
+use League\OAuth2\Server\Repositories\RefreshTokenRepositoryInterface;
 use MongoDB\BSON\ObjectId;
 
-class RefreshTokenRepository extends DocumentRepository
+class RefreshTokenRepository extends DocumentRepository implements RefreshTokenRepositoryInterface
 {
     public function __construct(DocumentManager $documentManager)
     {
@@ -37,5 +39,35 @@ class RefreshTokenRepository extends DocumentRepository
             ->getQuery()
             ->execute()
             ->toArray();
+    }
+
+    public function getNewRefreshToken(): RefreshToken
+    {
+        return new RefreshToken();
+    }
+
+    public function persistNewRefreshToken(RefreshTokenEntityInterface $refreshTokenEntity): void
+    {
+        $this->getDocumentManager()->persist($refreshTokenEntity);
+        $this->getDocumentManager()->flush();
+    }
+
+    public function revokeRefreshToken($tokenId): void
+    {
+        $token = $this->findOneBy(['token' => $tokenId]);
+        if ($token instanceof RefreshToken) {
+            $token->revoke();
+            $this->getDocumentManager()->flush();
+        }
+    }
+
+    public function isRefreshTokenRevoked($tokenId): bool
+    {
+        $token = $this->findOneBy(['token' => $tokenId]);
+        if (!$token) {
+            return true;
+        }
+
+        return $token->isRevoked();
     }
 }
