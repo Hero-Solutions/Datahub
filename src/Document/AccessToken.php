@@ -36,13 +36,13 @@ class AccessToken implements AccessTokenEntityInterface
 
     public function __construct(
         string $token,
-        int $expiresAt,
+        DateTimeImmutable $expiresAt,
         string $scope,
         Client $client,
         User $user
     ) {
         $this->token = $token;
-        $this->expiresAt = $expiresAt;
+        $this->expiresAt = $expiresAt->getTimestamp();
         $this->scope = $scope;
         $this->client = $client;
         $this->user = $user;
