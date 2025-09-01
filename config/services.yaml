@@ -33,9 +33,14 @@ services:
         tags:
             - { name: doctrine.mongodb.odm.event_subscriber }
 
+    App\Security\Psr7HttpFactory:
+        public: true
+        tags: []
+    HttpMessageFactoryInterface: '@App\Security\Psr7HttpFactory'
+
     League\Bundle\OAuth2ServerBundle\Security\Authenticator\OAuth2Authenticator:
         arguments:
-            $httpMessageFactory: '@league.oauth2_server.factory.psr17'
+            $httpMessageFactory: '@App\Security\Psr7HttpFactory'
             $resourceServer: '@league.oauth2_server.resource_server'
             $userProvider: '@App\Repository\OAuthUserRepository'
             $rolePrefix: 'ROLE_'
