@@ -156,6 +156,8 @@ class RecordController extends AbstractController
                 $recordData = json_decode(json_encode($xml), true);
                 $this->logger->info('Content in data: ' . $recordData);
             } catch (Exception $e) {
+                $this->logger->error($e);
+                $this->logger->error($e->getMessage());
                 throw new UnprocessableEntityHttpException('Invalid XML provided.');
             }
         } elseif (str_contains($contentType, 'json')) {
