@@ -15,6 +15,7 @@ use Hateoas\HateoasBuilder;
 use Hateoas\Representation\CollectionRepresentation;
 use Hateoas\Representation\OffsetRepresentation;
 use JMS\Serializer\SerializationContext;
+use Psr\Log\LoggerInterface;
 use SimpleXMLElement;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -32,13 +33,15 @@ class RecordController extends AbstractController
     private SerializerInterface $serializer;
     private ConverterFactory $converterFactory;
     private SetRepository $setRepository;
+    private LoggerInterface $logger;
 
     public function __construct(
         RecordRepository $recordRepository,
         DocumentManager $dm,
         SerializerInterface $serializer,
         ConverterFactory $converterFactory,
-        SetRepository $setRepository
+        SetRepository $setRepository,
+        LoggerInterface $logger
     )
     {
         $this->recordRepository = $recordRepository;
@@ -46,6 +49,7 @@ class RecordController extends AbstractController
         $this->serializer = $serializer;
         $this->converterFactory = $converterFactory;
         $this->setRepository = $setRepository;
+        $this->logger = $logger;
     }
 
     #[FOS\Get('/api/v1/data.{_format}', name: 'get_records', requirements: ['format' => 'json|xml|lidoxml'])]
@@ -142,6 +146,9 @@ class RecordController extends AbstractController
     {
         $rawContent = $request->getContent();
         $contentType = $request->headers->get('Content-Type');
+
+        $this->logger->info('Headers: ' . $request->headers);
+        $this->logger->info('Content: ' . $request->getContent());
 
         if (str_contains($contentType, 'xml')) {
             try {
