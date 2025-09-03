@@ -154,7 +154,7 @@ class RecordController extends AbstractController
             try {
                 $xml = new SimpleXMLElement($rawContent);
                 $recordData = json_decode(json_encode($xml), true);
-                $this->logger->info('Content in data: ' . $recordData);
+                $this->logger->info('Content in data: ' . print_r($recordData, true));
             } catch (Exception $e) {
                 $this->logger->error($e);
                 $this->logger->error($e->getMessage());
