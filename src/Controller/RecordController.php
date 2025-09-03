@@ -151,15 +151,7 @@ class RecordController extends AbstractController
         $this->logger->info('Content: ' . $request->getContent());
 
         if (str_contains($contentType, 'xml')) {
-            try {
-                $xml = new SimpleXMLElement($rawContent);
-                $recordData = json_decode(json_encode($xml), true);
-                $this->logger->info('Content in data: ' . print_r($recordData, true));
-            } catch (Exception $e) {
-                $this->logger->error($e);
-                $this->logger->error($e->getMessage());
-                throw new UnprocessableEntityHttpException('Invalid XML provided.');
-            }
+            $recordData = $this->parseXmlToArrayWithNamespaces($rawContent);
         } elseif (str_contains($contentType, 'json')) {
             $recordData = json_decode($rawContent, true);
         } else {
@@ -297,5 +289,71 @@ class RecordController extends AbstractController
         $spec = preg_replace('/[^a-z0-9 _\-]/', '', $spec);
         $spec = str_replace([' ', '-'], '_', $spec);
         return preg_replace('/_+/', '_', trim($spec));
+    }
+
+    private function xmlToArrayNs(SimpleXMLElement $xml): array
+    {
+        $result = [];
+
+        // Attributes (all namespaces)
+        $namespaces = $xml->getDocNamespaces(true);
+        $namespaces[''] = null;
+
+        foreach ($namespaces as $prefix => $ns) {
+            $attrs = $ns ? $xml->attributes($ns, true) : $xml->attributes();
+            foreach ($attrs as $name => $value) {
+                $key = $prefix ? "@{$prefix}:{$name}" : "@{$name}";
+                $result[$key] = (string)$value;
+            }
+        }
+
+        // Children (all namespaces)
+        $hasChildren = false;
+        foreach ($namespaces as $prefix => $ns) {
+            $children = $ns ? $xml->children($ns, true) : $xml->children();
+            foreach ($children as $childName => $child) {
+                $hasChildren = true;
+                $key = $prefix ? "{$prefix}:{$childName}" : $childName;
+
+                $value = $this->xmlToArrayNs($child);
+
+                if (array_key_exists($key, $result)) {
+                    if (!is_array($result[$key]) || !array_is_list($result[$key])) {
+                        $result[$key] = [$result[$key]];
+                    }
+                    $result[$key][] = $value;
+                } else {
+                    $result[$key] = $value;
+                }
+            }
+        }
+
+        $text = trim((string)$xml);
+        if ($text !== '') {
+            if ($hasChildren || count($xml->attributes()) > 0) {
+                $result['#'] = $text;
+            } else {
+                return [ $text ];
+            }
+        }
+
+        return $result;
+    }
+
+    private function parseXmlToArrayWithNamespaces(string $xmlString): array
+    {
+        $clean = preg_replace(
+            '/[\x00-\x08\x0B\x0C\x0E-\x1F]|\xED[\xA0-\xBF].|\xEF\xBF[\xBE\xBF]/',
+            "\xEF\xBF\xBD",
+            $xmlString
+        );
+
+        libxml_use_internal_errors(true);
+        $xml = simplexml_load_string($clean, 'SimpleXMLElement', LIBXML_NOCDATA);
+        if ($xml === false) {
+            throw new UnprocessableEntityHttpException('Invalid XML provided.');
+        }
+
+        return $this->xmlToArrayNs($xml);
     }
 }
