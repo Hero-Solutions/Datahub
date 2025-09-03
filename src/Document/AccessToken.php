@@ -76,6 +76,9 @@ class AccessToken implements AccessTokenEntityInterface
 
     public function setClient(ClientEntityInterface $client): void
     {
+        if($client instanceof Client) {
+            $this->client = $client;
+        }
     }
 
     public function getUser(): UserEntityInterface
