@@ -34,7 +34,11 @@ class AccessTokenRepository extends DocumentRepository implements AccessTokenRep
 
         $user = $this->getDocumentManager()->getRepository(User::class)->find($userIdentifier);
 
-        return new AccessToken($clientEntity, $user, implode(' ', $scopes));
+        $accessToken = new AccessToken($clientEntity, $user);
+        foreach ($scopes as $scope) {
+            $accessToken->addScope($scope);
+        }
+        return $accessToken;
     }
 
     public function persistNewAccessToken(AccessTokenEntityInterface $accessTokenEntity): void
@@ -52,19 +56,11 @@ class AccessTokenRepository extends DocumentRepository implements AccessTokenRep
 
     public function revokeAccessToken($tokenId): void
     {
-        $token = $this->getDocumentManager()->getRepository(AccessToken::class)->findOneBy(['token' => $tokenId]);
-
-        if ($token) {
-            $this->getDocumentManager()->remove($token);
-            $this->getDocumentManager()->flush();
-        }
     }
 
     public function isAccessTokenRevoked($tokenId): bool
     {
-        $token = $this->getDocumentManager()->getRepository(AccessToken::class)->findOneBy(['token' => $tokenId]);
-
-        return $token === null;
+        return false;
     }
 
     public function findOneByToken(string $token): ?AccessToken
