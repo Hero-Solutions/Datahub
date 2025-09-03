@@ -116,7 +116,7 @@ services:
         arguments: [App\Document\Set]
 
     App\Builder\ConverterFactory:
-        arguments: [App\DataType\DataTypeRegister]
+        arguments: ["@App\DataType\DataTypeRegister"]
         calls:
             - method: 'setConverter'
               arguments:
