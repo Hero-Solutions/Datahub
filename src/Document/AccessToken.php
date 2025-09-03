@@ -88,6 +88,9 @@ class AccessToken implements AccessTokenEntityInterface
 
     public function setUser(UserEntityInterface $user): void
     {
+        if($user instanceof User) {
+            $this->user = $user;
+        }
     }
 
     public function setPrivateKey(CryptKey $privateKey): void
