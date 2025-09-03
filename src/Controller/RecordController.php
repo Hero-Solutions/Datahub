@@ -18,6 +18,7 @@ use Hateoas\Representation\OffsetRepresentation;
 use JMS\Serializer\SerializationContext;
 use JMS\Serializer\Serializer;
 use JMS\SerializerBundle\JMSSerializerBundle;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -34,13 +35,15 @@ class RecordController extends AbstractController
     private SerializerInterface $serializer;
     private ConverterFactory $converterFactory;
     private SetRepository $setRepository;
+    private LoggerInterface $logger;
 
     public function __construct(
         RecordRepository $recordRepository,
         DocumentManager $dm,
         SerializerInterface $serializer,
         ConverterFactory $converterFactory,
-        SetRepository $setRepository
+        SetRepository $setRepository,
+        LoggerInterface $logger
     )
     {
         $this->recordRepository = $recordRepository;
@@ -48,6 +51,7 @@ class RecordController extends AbstractController
         $this->serializer = $serializer;
         $this->converterFactory = $converterFactory;
         $this->setRepository = $setRepository;
+        $this->logger = $logger;
     }
 
     #[FOS\Get('/api/v1/data.{_format}', name: 'get_records', requirements: ['format' => 'json|xml|lidoxml'])]
@@ -106,6 +110,8 @@ class RecordController extends AbstractController
     #[FOS\View(statusCode: 201, serializerGroups: ['single'], serializerEnableMaxDepthChecks: true)]
     public function postRecordAction(ParamFetcherInterface $paramFetcher, Request $request): Response
     {
+        $this->logger->debug('Raw content: ' . $request->getContent());
+
         $data = $request->request->all();
         if (empty($data)) {
             throw new UnprocessableEntityHttpException('No record was provided.');
