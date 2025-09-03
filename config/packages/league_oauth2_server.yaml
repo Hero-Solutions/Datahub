@@ -1,6 +1,6 @@
 league_oauth2_server:
     authorization_server:
-        private_key: '%env(resolve:OAUTH_PRIVATE_KEY)%'
+        private_key: 'file://%env(resolve:OAUTH_PRIVATE_KEY)%'
         private_key_passphrase: '%env(resolve:OAUTH_PASSPHRASE)%'
         encryption_key: '%env(resolve:OAUTH_ENCRYPTION_KEY)%'
         encryption_key_type: plain
@@ -10,7 +10,7 @@ league_oauth2_server:
         enable_auth_code_grant: true
         persist_access_token: true
     resource_server:
-        public_key: '%env(resolve:OAUTH_PUBLIC_KEY)%'
+        public_key: 'file://%env(resolve:OAUTH_PUBLIC_KEY)%'
     scopes:
         available: ['email']
         default: ['email']
