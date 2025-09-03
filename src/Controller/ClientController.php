@@ -2,9 +2,7 @@
 
 namespace App\Controller;
 
-use App\Document\AccessToken;
 use App\Document\Client;
-use App\Document\RefreshToken;
 use App\DTO\ClientCreateAssembler;
 use App\DTO\ClientEditAssembler;
 use App\Form\ClientCreateFormType;
@@ -192,22 +190,7 @@ class ClientController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            if ($form->getClickedButton() && 'revokeTokensBtn' === $form->getClickedButton()->getName()) {
-                $accessTokens = $dm->getRepository(AccessToken::class)->findBy(['client' => $client]);
-                foreach ($accessTokens as $token) {
-                    $dm->remove($token);
-                }
-
-                $refreshTokens = $dm->getRepository(RefreshToken::class)->findBy(['client' => $client]);
-                foreach ($refreshTokens as $token) {
-                    $dm->remove($token);
-                }
-
-                $dm->flush();
-
-                $this->addFlash('success', sprintf('Tokens for client "%s" have been successfully revoked.', $client->getApplicationName()));
-            }
-
+            //Not implemented
             return $this->redirectToRoute('datahub_user_users_show', ['username' => $clientOwner->getUsername()]);
         }
 

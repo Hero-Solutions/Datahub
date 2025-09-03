@@ -2,10 +2,10 @@
 
 namespace App\Repository;
 
+use App\Security\Scope;
 use League\OAuth2\Server\Entities\ClientEntityInterface;
 use League\OAuth2\Server\Entities\ScopeEntityInterface;
 use League\OAuth2\Server\Repositories\ScopeRepositoryInterface;
-use App\Document\Scope;
 
 class ScopeRepository implements ScopeRepositoryInterface
 {

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Document;
+namespace App\Security;
 
 use League\OAuth2\Server\Entities\ScopeEntityInterface;
 

@@ -1,35 +1,23 @@
 <?php
 
-namespace App\Document;
+namespace App\Security;
 
 use DateTimeImmutable;
 use League\OAuth2\Server\Entities\AccessTokenEntityInterface;
 use League\OAuth2\Server\Entities\ClientEntityInterface;
+use League\OAuth2\Server\Entities\RefreshTokenEntityInterface;
 use League\OAuth2\Server\Entities\ScopeEntityInterface;
 use League\OAuth2\Server\Entities\Traits\AccessTokenTrait;
 use League\OAuth2\Server\Entities\UserEntityInterface;
 
-class AccessToken implements AccessTokenEntityInterface
+class RefreshToken implements RefreshTokenEntityInterface
 {
-    use AccessTokenTrait;
-
     private ?ClientEntityInterface $client = null;
     private ?UserEntityInterface $user = null;
-    private array $scopes = [];
 
     private ?string $identifier = null;
     private ?DateTimeImmutable $expiryDateTime = null;
-    private ?string $userIdentifier = null;
-
-    public function __construct(ClientEntityInterface $client, ?UserEntityInterface $user = null)
-    {
-        $this->client = $client;
-        $this->user   = $user;
-
-        if ($user !== null) {
-            $this->userIdentifier = $user->getUserIdentifier();
-        }
-    }
+    private ?AccessTokenEntityInterface $accessToken = null;
 
     public function getClient(): ClientEntityInterface
     {
@@ -49,20 +37,6 @@ class AccessToken implements AccessTokenEntityInterface
     public function setUser(?UserEntityInterface $user): void
     {
         $this->user = $user;
-
-        if ($user !== null) {
-            $this->userIdentifier = $user->getUserIdentifier();
-        }
-    }
-
-    public function addScope(ScopeEntityInterface $scope): void
-    {
-        $this->scopes[] = $scope;
-    }
-
-    public function getScopes(): array
-    {
-        return $this->scopes;
     }
 
     public function getExpiryDateTime(): DateTimeImmutable
@@ -82,16 +56,16 @@ class AccessToken implements AccessTokenEntityInterface
 
     public function setIdentifier($identifier): void
     {
-        $this->identifier = (string) $identifier;
+        $this->identifier = $identifier;
     }
 
-    public function getUserIdentifier(): ?string
+    public function setAccessToken(AccessTokenEntityInterface $accessToken): void
     {
-        return $this->userIdentifier;
+        $this->accessToken = $accessToken;
     }
 
-    public function setUserIdentifier($identifier): void
+    public function getAccessToken(): AccessTokenEntityInterface
     {
-        $this->userIdentifier = (string) $identifier;
+        return $this->accessToken;
     }
 }

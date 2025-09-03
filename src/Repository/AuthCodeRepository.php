@@ -3,9 +3,9 @@
 
 namespace App\Repository;
 
+use App\Security\AuthCode;
 use League\OAuth2\Server\Entities\AuthCodeEntityInterface;
 use League\OAuth2\Server\Repositories\AuthCodeRepositoryInterface;
-use App\Document\AuthCode;
 
 class AuthCodeRepository implements AuthCodeRepositoryInterface
 {

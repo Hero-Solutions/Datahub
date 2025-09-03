@@ -66,8 +66,6 @@ services:
     League\OAuth2\Server\Repositories\AccessTokenRepositoryInterface: '@App\Repository\AccessTokenRepository'
 
     App\Repository\RefreshTokenRepository:
-        arguments:
-            $documentManager: '@doctrine_mongodb.odm.document_manager'
         public: true
 
     League\OAuth2\Server\Repositories\RefreshTokenRepositoryInterface: '@App\Repository\RefreshTokenRepository'
