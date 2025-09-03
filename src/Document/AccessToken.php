@@ -27,12 +27,12 @@ class AccessToken implements AccessTokenEntityInterface
     private string $scope;
 
     #[ODM\ReferenceOne(targetDocument: Client::class, inversedBy: 'accessTokens')]
-    private Client $client;
+    private ?Client $client = null;
 
     #[ODM\ReferenceOne(targetDocument: User::class)]
-    private User $user;
+    private ?User $user = null;
 
-    private CryptKey $privateKey;
+    private ?CryptKey $privateKey = null;
 
     public function getId(): string
     {
