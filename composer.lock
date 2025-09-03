@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "69b202cfc93aa989d79caf7f4ff205c2",
+    "content-hash": "49f629a8225db8444868e50466f32e18",
     "packages": [
         {
             "name": "behat/transliterator",
@@ -9681,7 +9681,8 @@
         "ext-dom": "*",
         "ext-iconv": "*",
         "ext-libxml": "*",
-        "ext-mongodb": "*"
+        "ext-mongodb": "*",
+        "ext-simplexml": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.6.0"

@@ -3,8 +3,6 @@
 namespace App\Controller;
 
 use App\Builder\ConverterFactory;
-use App\Builder\ConverterFactoryInterface;
-use App\Converter\RecordParamConverter;
 use App\Document\Record;
 use App\Document\Set;
 use App\Repository\RecordRepository;
@@ -12,13 +10,12 @@ use App\Repository\SetRepository;
 use Doctrine\ODM\MongoDB\DocumentManager;
 use DOMDocument;
 use DOMXPath;
+use Exception;
 use Hateoas\HateoasBuilder;
 use Hateoas\Representation\CollectionRepresentation;
 use Hateoas\Representation\OffsetRepresentation;
 use JMS\Serializer\SerializationContext;
-use JMS\Serializer\Serializer;
-use JMS\SerializerBundle\JMSSerializerBundle;
-use Psr\Log\LoggerInterface;
+use SimpleXMLElement;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -35,15 +32,13 @@ class RecordController extends AbstractController
     private SerializerInterface $serializer;
     private ConverterFactory $converterFactory;
     private SetRepository $setRepository;
-    private LoggerInterface $logger;
 
     public function __construct(
         RecordRepository $recordRepository,
         DocumentManager $dm,
         SerializerInterface $serializer,
         ConverterFactory $converterFactory,
-        SetRepository $setRepository,
-        LoggerInterface $logger
+        SetRepository $setRepository
     )
     {
         $this->recordRepository = $recordRepository;
@@ -51,7 +46,6 @@ class RecordController extends AbstractController
         $this->serializer = $serializer;
         $this->converterFactory = $converterFactory;
         $this->setRepository = $setRepository;
-        $this->logger = $logger;
     }
 
     #[FOS\Get('/api/v1/data.{_format}', name: 'get_records', requirements: ['format' => 'json|xml|lidoxml'])]
@@ -110,8 +104,6 @@ class RecordController extends AbstractController
     #[FOS\View(statusCode: 201, serializerGroups: ['single'], serializerEnableMaxDepthChecks: true)]
     public function postRecordAction(ParamFetcherInterface $paramFetcher, Request $request): Response
     {
-        $this->logger->debug('Raw content: ' . $request->getContent());
-
         $data = $request->request->all();
         if (empty($data)) {
             throw new UnprocessableEntityHttpException('No record was provided.');
@@ -148,7 +140,22 @@ class RecordController extends AbstractController
     #[FOS\View(serializerGroups: ['single'], serializerEnableMaxDepthChecks: true)]
     public function putRecordAction(Request $request, string $id): Response
     {
-        $recordData = $request->request->all();
+        $rawContent = $request->getContent();
+        $contentType = $request->headers->get('Content-Type');
+
+        if (str_contains($contentType, 'xml')) {
+            try {
+                $xml = new SimpleXMLElement($rawContent);
+                $recordData = json_decode(json_encode($xml), true);
+            } catch (Exception $e) {
+                throw new UnprocessableEntityHttpException('Invalid XML provided.');
+            }
+        } elseif (str_contains($contentType, 'json')) {
+            $recordData = json_decode($rawContent, true);
+        } else {
+            $recordData = $request->request->all();
+        }
+
         if (empty($recordData)) {
             throw new UnprocessableEntityHttpException('No record was provided.');
         }
@@ -234,10 +241,7 @@ class RecordController extends AbstractController
                     $foundSet = true;
 
                     if (!$this->setRepository->findOneByProperty('spec', $spec)) {
-                        $set = new Set();
-                        $set->setSpec($spec);
-                        $set->setName($value);
-                        $this->dm->persist($set);
+                        $this->dm->persist(new Set($spec, $value));
                         $this->dm->flush();
                     }
                 }

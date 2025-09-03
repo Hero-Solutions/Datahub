@@ -10,6 +10,7 @@
         "ext-iconv": "*",
         "ext-libxml": "*",
         "ext-mongodb": "*",
+        "ext-simplexml": "*",
         "doctrine/mongodb-odm-bundle": "*",
         "friendsofsymfony/rest-bundle": "*",
         "gedmo/doctrine-extensions": "^3.20",
