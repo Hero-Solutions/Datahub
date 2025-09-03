@@ -2,56 +2,32 @@
 
 namespace App\Repository;
 
-use App\Document\AccessToken;
-use App\Document\Client;
-use App\Document\Record;
-use App\Document\User;
-use DateTimeImmutable;
-use Doctrine\ODM\MongoDB\DocumentManager;
-use Doctrine\ODM\MongoDB\Repository\DocumentRepository;
-use InvalidArgumentException;
 use League\OAuth2\Server\Entities\AccessTokenEntityInterface;
-use League\OAuth2\Server\Entities\ClientEntityInterface;
 use League\OAuth2\Server\Repositories\AccessTokenRepositoryInterface;
-use MongoDB\BSON\ObjectId;
-use Psr\Log\LoggerInterface;
+use App\Document\AccessToken;
+use League\OAuth2\Server\Entities\ClientEntityInterface;
+use League\OAuth2\Server\Entities\UserEntityInterface;
 
-class AccessTokenRepository extends DocumentRepository implements AccessTokenRepositoryInterface
+class AccessTokenRepository implements AccessTokenRepositoryInterface
 {
-    private LoggerInterface $logger;
-
-    public function __construct(DocumentManager $documentManager, LoggerInterface $logger)
-    {
-        parent::__construct($documentManager, $documentManager->getUnitOfWork(), $documentManager->getClassMetadata(AccessToken::class));
-        $this->logger = $logger;
-    }
-
     public function getNewToken(ClientEntityInterface $clientEntity, array $scopes, $userIdentifier = null): AccessTokenEntityInterface
     {
-        if (!$clientEntity instanceof Client) {
-            throw new InvalidArgumentException('Expected instance of App\Document\Client.');
+        $user = null;
+        if ($userIdentifier instanceof UserEntityInterface) {
+            $user = $userIdentifier;
         }
 
-        $user = $this->getDocumentManager()->getRepository(User::class)->find($userIdentifier);
+        $token = new AccessToken($clientEntity, $user);
 
-        $accessToken = new AccessToken($clientEntity, $user);
         foreach ($scopes as $scope) {
-            $accessToken->addScope($scope);
+            $token->addScope($scope);
         }
-        return $accessToken;
+
+        return $token;
     }
 
     public function persistNewAccessToken(AccessTokenEntityInterface $accessTokenEntity): void
     {
-        $this->logger->info('Persisting new JWT access token', [
-            'token_string' => (string)$accessTokenEntity,
-            'expires_at' => $accessTokenEntity->getExpiryDateTime()->format('Y-m-d H:i:s'),
-            'client_id' => $accessTokenEntity->getClient()->getIdentifier(),
-            'user' => $accessTokenEntity->getUserIdentifier(),
-        ]);
-
-        $this->getDocumentManager()->persist($accessTokenEntity);
-        $this->getDocumentManager()->flush();
     }
 
     public function revokeAccessToken($tokenId): void
@@ -61,30 +37,5 @@ class AccessTokenRepository extends DocumentRepository implements AccessTokenRep
     public function isAccessTokenRevoked($tokenId): bool
     {
         return false;
-    }
-
-    public function findOneByToken(string $token): ?AccessToken
-    {
-        return $this->getDocumentManager()->getRepository(AccessToken::class)->findOneBy(['token' => $token]);
-    }
-
-    public function removeExpiredTokens(): int
-    {
-        $expired = $this->getDocumentManager()->createQueryBuilder(AccessToken::class)
-            ->remove()
-            ->field('expiresAt')->lt(time())
-            ->getQuery()
-            ->execute();
-
-        return $expired->getDeletedCount();
-    }
-
-    public function findByUserId(string $userId): array
-    {
-        return $this->getDocumentManager()->createQueryBuilder()
-            ->field('user.$id')->equals(new ObjectId($userId))
-            ->getQuery()
-            ->execute()
-            ->toArray();
     }
 }
