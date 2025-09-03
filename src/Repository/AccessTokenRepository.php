@@ -14,12 +14,16 @@ use League\OAuth2\Server\Entities\AccessTokenEntityInterface;
 use League\OAuth2\Server\Entities\ClientEntityInterface;
 use League\OAuth2\Server\Repositories\AccessTokenRepositoryInterface;
 use MongoDB\BSON\ObjectId;
+use Psr\Log\LoggerInterface;
 
 class AccessTokenRepository extends DocumentRepository implements AccessTokenRepositoryInterface
 {
-    public function __construct(DocumentManager $documentManager)
+    private LoggerInterface $logger;
+
+    public function __construct(DocumentManager $documentManager, LoggerInterface $logger)
     {
         parent::__construct($documentManager, $documentManager->getUnitOfWork(), $documentManager->getClassMetadata(AccessToken::class));
+        $this->logger = $logger;
     }
 
     public function getNewToken(ClientEntityInterface $clientEntity, array $scopes, $userIdentifier = null): AccessTokenEntityInterface
@@ -35,6 +39,13 @@ class AccessTokenRepository extends DocumentRepository implements AccessTokenRep
 
     public function persistNewAccessToken(AccessTokenEntityInterface $accessTokenEntity): void
     {
+        $this->logger->info('Persisting new JWT access token', [
+            'token_string' => (string)$accessTokenEntity,
+            'expires_at' => $accessTokenEntity->getExpiryDateTime()->format('Y-m-d H:i:s'),
+            'client_id' => $accessTokenEntity->getClient()->getIdentifier(),
+            'user' => $accessTokenEntity->getUserIdentifier(),
+        ]);
+
         $this->getDocumentManager()->persist($accessTokenEntity);
         $this->getDocumentManager()->flush();
     }
