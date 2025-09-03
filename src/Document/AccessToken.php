@@ -5,15 +5,17 @@ namespace App\Document;
 use App\Repository\AccessTokenRepository;
 use DateTimeImmutable;
 use Doctrine\ODM\MongoDB\Mapping\Annotations as ODM;
-use League\OAuth2\Server\CryptKey;
 use League\OAuth2\Server\Entities\AccessTokenEntityInterface;
 use League\OAuth2\Server\Entities\ClientEntityInterface;
 use League\OAuth2\Server\Entities\ScopeEntityInterface;
+use League\OAuth2\Server\Entities\Traits\AccessTokenTrait;
 use League\OAuth2\Server\Entities\UserEntityInterface;
 
 #[ODM\Document(collection: 'AccessToken', repositoryClass: AccessTokenRepository::class)]
 class AccessToken implements AccessTokenEntityInterface
 {
+    use AccessTokenTrait;
+
     #[ODM\Id(strategy: 'AUTO')]
     private string $id;
 
@@ -32,7 +34,14 @@ class AccessToken implements AccessTokenEntityInterface
     #[ODM\ReferenceOne(targetDocument: User::class)]
     private ?User $user = null;
 
-    private ?CryptKey $privateKey = null;
+    private array $scopeEntities;
+
+    public function __construct(Client $client, ?User $user = null, $scope = '')
+    {
+        $this->client = $client;
+        $this->user = $user;
+        $this->scope = $scope;
+    }
 
     public function getId(): string
     {
@@ -91,16 +100,6 @@ class AccessToken implements AccessTokenEntityInterface
         if($user instanceof User) {
             $this->user = $user;
         }
-    }
-
-    public function setPrivateKey(CryptKey $privateKey): void
-    {
-        $this->privateKey = $privateKey;
-    }
-
-    public function __toString()
-    {
-        return $this->token;
     }
 
     public function getIdentifier(): string

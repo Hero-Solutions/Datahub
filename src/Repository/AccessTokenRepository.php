@@ -30,12 +30,7 @@ class AccessTokenRepository extends DocumentRepository implements AccessTokenRep
 
         $user = $this->getDocumentManager()->getRepository(User::class)->find($userIdentifier);
 
-        $accessToken = new AccessToken();
-        $accessToken->setScope(implode(' ', $scopes));
-        $accessToken->setClient($clientEntity);
-        $accessToken->setUser($user);
-
-        return $accessToken;
+        return new AccessToken($clientEntity, $user, implode(' ', $scopes));
     }
 
     public function persistNewAccessToken(AccessTokenEntityInterface $accessTokenEntity): void
