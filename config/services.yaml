@@ -27,6 +27,7 @@ services:
             - '../src/Kernel.php'
 
     App\Decoder\XmlDecoder:
+        arguments: [ '@logger', '@App\Builder\ConverterFactory' ]
         tags: ['serializer.encoder']
 
     Gedmo\Timestampable\TimestampableListener:
@@ -104,10 +105,6 @@ services:
         factory: ['@doctrine_mongodb.odm.document_manager', getRepository]
         arguments: [App\Document\Record]
 
-    datahub.resource_api.decoder.xml:
-        class: App\Decoder\XmlDecoder
-        arguments: ['@logger', '@datahub.resource.builder.converter.factory']
-
     datahub.resource_api.repository.default:
         class: App\Repository\RecordRepository
         factory: ["@doctrine_mongodb", getRepository]
@@ -118,14 +115,12 @@ services:
         factory: ["@doctrine_mongodb", getRepository]
         arguments: [App\Document\Set]
 
-    datahub.resource.datatype.datatypeRegister:
-        class: App\DataType\DataTypeRegister
-
-    datahub.resource.builder.converter.factory:
-        class: App\Builder\ConverterFactory
-        arguments: ["@datahub.resource.datatype.datatypeRegister"]
+    App\Builder\ConverterFactory:
+        arguments: [App\DataType\DataTypeRegister]
         calls:
-            - ['setConverter', ['%datahub_enabled_data_type%']]
+            - method: 'setConverter'
+              arguments:
+                  - '%datahub_enabled_data_type%'
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
