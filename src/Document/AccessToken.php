@@ -34,20 +34,6 @@ class AccessToken implements AccessTokenEntityInterface
 
     private CryptKey $privateKey;
 
-    public function __construct(
-        string $token,
-        DateTimeImmutable $expiresAt,
-        string $scope,
-        Client $client,
-        User $user
-    ) {
-        $this->token = $token;
-        $this->expiresAt = $expiresAt->getTimestamp();
-        $this->scope = $scope;
-        $this->client = $client;
-        $this->user = $user;
-    }
-
     public function getId(): string
     {
         return $this->id;
