@@ -3,15 +3,14 @@
 namespace App\Document;
 
 use App\Repository\RecordRepository;
-use Doctrine\ODM\MongoDB\Mapping\Annotations as ODM;
-use Gedmo\Mapping\Annotation;
+use Doctrine\ODM\MongoDB\Mapping\Annotations;
 use JMS\Serializer\Annotation\XmlRoot;
 use JMS\Serializer\Annotation\Groups;
 use Hateoas\Configuration\Annotation\Relation;
 use Hateoas\Configuration\Annotation\Exclusion;
 use DateTime;
 
-#[ODM\Document(collection: "Records", repositoryClass: RecordRepository::class)]
+#[Annotations\Document(collection: "Records", repositoryClass: RecordRepository::class)]
 #[XmlRoot("record")]
 #[Relation(
     "self",
@@ -20,37 +19,43 @@ use DateTime;
 )]
 class Record
 {
-    #[ODM\Id]
+    #[Annotations\Id]
     private string $id;
 
-    #[ODM\Field(type: "date")]
-    #[Annotation\Timestampable(on: "create")]
+    #[Annotations\Field(type: "date")]
     private ?DateTime $created = null;
 
-    #[ODM\Field(type: "date")]
-    #[Annotation\Timestampable(on: "update")]
+    #[Annotations\Field(type: "date")]
     private ?DateTime $updated = null;
 
-    #[ODM\Field(type: "collection")]
+    #[Annotations\Field(type: "collection")]
     private array $sets = [];
 
-    #[ODM\Field(type: "string")]
+    #[Annotations\Field(type: "string")]
     #[Groups(["json"])]
     private ?string $json = null;
 
-    #[ODM\Field(type: "string")]
+    #[Annotations\Field(type: "string")]
     #[Groups(["xml"])]
     private ?string $raw = null;
 
-    #[ODM\Field(type: "collection")]
-    #[ODM\Index(unique: true)]
+    #[Annotations\Field(type: "collection")]
+    #[Annotations\Index(unique: true)]
     private array $recordIds = [];
 
-    #[ODM\Field(type: "collection")]
-    #[ODM\Index]
+    #[Annotations\Field(type: "collection")]
+    #[Annotations\Index]
     private array $objectIds = [];
 
-    #[ODM\PostLoad]
+    #[Annotations\PrePersist]
+    public function prePersist(): void
+    {
+        $now = new DateTime();
+        $this->created ??= $now;
+        $this->updated = $now;
+    }
+
+    #[Annotations\PostLoad]
     public function onPostLoad(): void
     {
         $this->json = json_decode($this->json, true);

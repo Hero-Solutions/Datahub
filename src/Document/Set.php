@@ -4,29 +4,26 @@ namespace App\Document;
 
 use App\Repository\SetRepository;
 use DateTime;
-use Doctrine\ODM\MongoDB\Mapping\Annotations as ODM;
-use Gedmo\Mapping\Annotation as Gedmo;
+use Doctrine\ODM\MongoDB\Mapping\Annotations;
 use JMS\Serializer\Annotation as Serializer;
 
-#[ODM\Document(collection: "Sets", repositoryClass: SetRepository::class)]
+#[Annotations\Document(collection: "Sets", repositoryClass: SetRepository::class)]
 #[Serializer\XmlRoot("set")]
 class Set
 {
-    #[ODM\Id]
+    #[Annotations\Id]
     private string $id;
 
-    #[ODM\Field(type: "date")]
-    #[Gedmo\Timestampable(on: "create")]
+    #[Annotations\Field(type: "date")]
     private ?DateTime $created = null;
 
-    #[ODM\Field(type: "date")]
-    #[Gedmo\Timestampable(on: "update")]
+    #[Annotations\Field(type: "date")]
     private ?DateTime $updated = null;
 
-    #[ODM\Field(type: "string")]
+    #[Annotations\Field(type: "string")]
     private string $spec;
 
-    #[ODM\Field(type: "string")]
+    #[Annotations\Field(type: "string")]
     private string $name;
 
     public function __construct(string $spec, string $name)
@@ -35,6 +32,14 @@ class Set
         $this->name = $name;
         $this->created = new DateTime();
         $this->updated = new DateTime();
+    }
+
+    #[Annotations\PrePersist]
+    public function prePersist(): void
+    {
+        $now = new DateTime();
+        $this->created ??= $now;
+        $this->updated = $now;
     }
 
     public function getId(): ?string
