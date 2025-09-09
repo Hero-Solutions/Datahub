@@ -20,6 +20,7 @@ use SimpleXMLElement;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use FOS\RestBundle\Controller\Annotations as FOS;
@@ -106,88 +107,16 @@ class RecordController extends AbstractController
 
     #[FOS\Post('/api/v1/data')]
     #[FOS\View(statusCode: 201, serializerGroups: ['single'], serializerEnableMaxDepthChecks: true)]
-    public function postRecordAction(ParamFetcherInterface $paramFetcher, Request $request): Response
+    public function postRecordAction(Request $request): Response
     {
-        $data = $request->request->all();
-        if (empty($data)) {
-            throw new UnprocessableEntityHttpException('No record was provided.');
-        }
-
-        $dataType = $this->converterFactory->getConverter()->getDataType();
-        $dataPids = $dataType->getRecordId($data);
-        $objectPids = $dataType->getObjectId($data);
-
-        $variantJSON = json_encode($data);
-        $variantXML = $request->getContent();
-        $dataPid = $dataPids[0];
-
-        if ($this->recordRepository->findOneByProperty('recordIds', $dataPid)) {
-            throw new ConflictHttpException('Record with this ID already exists.');
-        }
-
-        $record = new Record();
-        $record->setSets($this->extractSetsFromRecord($variantXML));
-        $record->setRecordIds($dataPids);
-        $record->setObjectIds($objectPids);
-        $record->setRaw($variantXML);
-        $record->setJson($variantJSON);
-
-        $this->dm->persist($record);
-        $this->dm->flush();
-
-        return new Response('', Response::HTTP_CREATED, [
-            'Location' => $request->getPathInfo() . '/' . urlencode($dataPid)
-        ]);
+        return $this->createRecord($request);
     }
 
     #[FOS\Put('/api/v1/data/{id}', requirements: ['id' => '.+?'])]
     #[FOS\View(serializerGroups: ['single'], serializerEnableMaxDepthChecks: true)]
     public function putRecordAction(Request $request, string $id): Response
     {
-        $rawContent = $request->getContent();
-        $recordData = $this->converterFactory->getConverter()->read($rawContent);
-
-        $this->logger->info('Headers: ' . $request->headers);
-        $this->logger->info('Content: ' . print_r($recordData));
-
-        if (empty($recordData)) {
-            throw new UnprocessableEntityHttpException('No record was provided.');
-        }
-
-        $dataType = $this->converterFactory->getConverter()->getDataType();
-        $recordIds = $dataType->getRecordId($recordData);
-        $objectIds = $dataType->getObjectId($recordData);
-
-        $variantJSON = json_encode($recordData);
-        $variantXML = preg_replace(
-            '/[\x00-\x08\x0B\x0C\x0E-\x1F]|\xED[\xA0-\xBF].|\xEF\xBF[\xBE\xBF]/',
-            "\xEF\xBF\xBD",
-            $request->getContent()
-        );
-
-        $record = $this->recordRepository->findOneByProperty('recordIds', $id);
-
-        if (!$record instanceof Record) {
-            $record = new Record();
-            $record->setRecordIds($recordIds);
-            $record->setObjectIds($objectIds);
-            $record->setSets($this->extractSetsFromRecord($variantXML));
-            $record->setRaw($variantXML);
-            $record->setJson($variantJSON);
-            $this->dm->persist($record);
-            $this->dm->flush();
-
-            return new Response('', Response::HTTP_CREATED);
-        }
-
-        $record->setRecordIds($recordIds);
-        $record->setObjectIds($objectIds);
-        $record->setSets($this->extractSetsFromRecord($variantXML));
-        $record->setRaw($variantXML);
-        $record->setJson($variantJSON);
-        $this->dm->flush();
-
-        return new Response('', Response::HTTP_NO_CONTENT);
+        return $this->createRecord($request);
     }
 
     #[FOS\Delete('/api/v1/data/{recordIds}', requirements: ['recordIds' => '.+?'])]
@@ -283,82 +212,69 @@ class RecordController extends AbstractController
         return preg_replace('/_+/', '_', trim($spec));
     }
 
-    /**
-     * Parse XML (incl. namespaces) naar een associatieve array.
-     * - Elementnamen behouden hun prefix: "lido:lidoRecID"
-     * - Attributen krijgen een '@'-prefix: "@lido:type", "@xml:lang", "@id"
-     * - Tekstinhoud staat onder sleutel '#'
-     * - Herhaalde elementen worden een numerieke lijst
-     */
-    private function parseXmlToArrayWithNamespaces(string $xmlString): array
+    public function createRecord(Request $request, $id): Response
     {
-        // Sanitize: verwijder/normalizeer control characters die XML kunnen breken
-        $clean = preg_replace(
+        $rawContent = $request->getContent();
+        $recordData = $this->converterFactory->getConverter()->read($rawContent);
+
+        if (empty($recordData)) {
+            throw new UnprocessableEntityHttpException('No record was provided.');
+        }
+
+        $dataType = $this->converterFactory->getConverter()->getDataType();
+        $recordIds = $dataType->getRecordId($recordData);
+        $objectIds = $dataType->getObjectId($recordData);
+
+        $variantJSON = json_encode($recordData);
+        $variantXML = preg_replace(
             '/[\x00-\x08\x0B\x0C\x0E-\x1F]|\xED[\xA0-\xBF].|\xEF\xBF[\xBE\xBF]/',
             "\xEF\xBF\xBD",
-            $xmlString
+            $request->getContent()
         );
 
-        libxml_use_internal_errors(true);
-        $flags = LIBXML_NOCDATA | LIBXML_NONET | LIBXML_COMPACT;
-        $xml = simplexml_load_string($clean, SimpleXMLElement::class, $flags);
-
-        if ($xml === false) {
-            $errors = array_map(static fn($e) => trim($e->message), libxml_get_errors());
-            libxml_clear_errors();
-            throw new UnprocessableEntityHttpException(
-                'Invalid XML provided: ' . implode(' | ', $errors)
-            );
+        if($id !== null) {
+            $record = $this->recordRepository->findOneByProperty('recordIds', $id);
+        } else {
+            $record = null;
         }
 
-        return $this->xmlToArrayNs($xml);
-    }
+        if ($record instanceof Record) {
+            $record->setRecordIds($recordIds);
+            $record->setObjectIds($objectIds);
+            $record->setSets($this->extractSetsFromRecord($variantXML));
+            $record->setRaw($variantXML);
+            $record->setJson($variantJSON);
+            $this->dm->persist($record);
+            $this->dm->flush();
 
-    private function xmlToArrayNs(SimpleXMLElement $xml): array
-    {
-        $result = [];
+            $id = $record->getId();
 
-        $namespaces = $xml->getDocNamespaces(true) ?: [];
-        $localNs    = $xml->getNamespaces(true) ?: [];
-        $namespaces = $localNs + $namespaces;
-
-        if (!array_key_exists('', $namespaces)) {
-            $namespaces[''] = null;
-        }
-        if (!isset($namespaces['xml'])) {
-            $namespaces['xml'] = 'http://www.w3.org/XML/1998/namespace';
-        }
-
-        foreach ($namespaces as $prefix => $uri) {
-            $attrs = $uri !== null ? $xml->attributes($uri) : $xml->attributes();
-            foreach ($attrs as $name => $value) {
-                $key = $prefix !== '' ? "@{$prefix}:{$name}" : "@{$name}";
-                $result[$key] = (string) $value;
+            if (!$id) {
+                throw new BadRequestHttpException('Could not store updated record.');
+            } else {
+                $response = Response::HTTP_NO_CONTENT;
+                $headers = [];
             }
-        }
+        } else {
+            $record = new Record();
+            $record->setRecordIds($recordIds);
+            $record->setObjectIds($objectIds);
+            $record->setSets($this->extractSetsFromRecord($variantXML));
+            $record->setRaw($variantXML);
+            $record->setJson($variantJSON);
+            $this->dm->persist($record);
+            $this->dm->flush();
 
-        foreach ($namespaces as $prefix => $uri) {
-            $children = $uri !== null ? $xml->children($uri) : $xml->children();
-            foreach ($children as $childName => $child) {
-                $key   = $prefix !== '' ? "{$prefix}:{$childName}" : $childName;
-                $value = $this->xmlToArrayNs($child);
+            $id = $record->getId();
 
-                if (array_key_exists($key, $result)) {
-                    if (!is_array($result[$key]) || !array_is_list($result[$key])) {
-                        $result[$key] = [$result[$key]];
-                    }
-                    $result[$key][] = $value;
-                } else {
-                    $result[$key] = $value;
-                }
+            if (!$id) {
+                throw new BadRequestHttpException('Could not store new record.');
+            } else {
+                $response = Response::HTTP_CREATED;
+                $headers = [];
             }
-        }
 
-        $text = trim((string) $xml);
-        if ($text !== '') {
-            $result['#'] = $text;
         }
-
-        return $result;
+        return new Response('', $response, $headers);
     }
 }
