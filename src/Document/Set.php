@@ -17,7 +17,7 @@ class Set
 
     #[ODM\Field(type: "date")]
     #[Gedmo\Timestampable(on: "create")]
-    private DateTime $created;
+    private ?DateTime $created;
 
     #[ODM\Field(type: "date")]
     #[Gedmo\Timestampable(on: "update")]

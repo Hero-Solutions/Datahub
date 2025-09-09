@@ -25,7 +25,7 @@ class Record
 
     #[ODM\Field(type: "date")]
     #[Annotation\Timestampable(on: "create")]
-    private DateTime $created;
+    private ?DateTime $created;
 
     #[ODM\Field(type: "date")]
     #[Annotation\Timestampable(on: "update")]
