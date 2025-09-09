@@ -116,7 +116,7 @@ class RecordController extends AbstractController
     #[FOS\View(serializerGroups: ['single'], serializerEnableMaxDepthChecks: true)]
     public function putRecordAction(Request $request, string $id): Response
     {
-        return $this->createRecord($request);
+        return $this->createRecord($request, $id);
     }
 
     #[FOS\Delete('/api/v1/data/{recordIds}', requirements: ['recordIds' => '.+?'])]
@@ -127,6 +127,72 @@ class RecordController extends AbstractController
         $this->dm->flush();
 
         return new Response('', Response::HTTP_NO_CONTENT);
+    }
+
+    public function createRecord(Request $request, $id = null): Response
+    {
+        $rawContent = $request->getContent();
+        $recordData = $this->converterFactory->getConverter()->read($rawContent);
+
+        if (empty($recordData)) {
+            throw new UnprocessableEntityHttpException('No record was provided.');
+        }
+
+        $dataType = $this->converterFactory->getConverter()->getDataType();
+        $recordIds = $dataType->getRecordId($recordData);
+        $objectIds = $dataType->getObjectId($recordData);
+
+        $variantJSON = json_encode($recordData);
+        $variantXML = preg_replace(
+            '/[\x00-\x08\x0B\x0C\x0E-\x1F]|\xED[\xA0-\xBF].|\xEF\xBF[\xBE\xBF]/',
+            "\xEF\xBF\xBD",
+            $request->getContent()
+        );
+
+        if($id !== null) {
+            $record = $this->recordRepository->findOneByProperty('recordIds', $id);
+        } else {
+            $record = null;
+        }
+
+        if ($record instanceof Record) {
+            $record->setRecordIds($recordIds);
+            $record->setObjectIds($objectIds);
+            $record->setSets($this->extractSetsFromRecord($variantXML));
+            $record->setRaw($variantXML);
+            $record->setJson($variantJSON);
+            $this->dm->persist($record);
+            $this->dm->flush();
+
+            $id = $record->getId();
+
+            if (!$id) {
+                throw new BadRequestHttpException('Could not store updated record.');
+            } else {
+                $response = Response::HTTP_NO_CONTENT;
+                $headers = [];
+            }
+        } else {
+            $record = new Record();
+            $record->setRecordIds($recordIds);
+            $record->setObjectIds($objectIds);
+            $record->setSets($this->extractSetsFromRecord($variantXML));
+            $record->setRaw($variantXML);
+            $record->setJson($variantJSON);
+            $this->dm->persist($record);
+            $this->dm->flush();
+
+            $id = $record->getId();
+
+            if (!$id) {
+                throw new BadRequestHttpException('Could not store new record.');
+            } else {
+                $response = Response::HTTP_CREATED;
+                $headers = [];
+            }
+
+        }
+        return new Response('', $response, $headers);
     }
 
     private function extractSetsFromRecord(string $variantXML): array
@@ -210,71 +276,5 @@ class RecordController extends AbstractController
         $spec = preg_replace('/[^a-z0-9 _\-]/', '', $spec);
         $spec = str_replace([' ', '-'], '_', $spec);
         return preg_replace('/_+/', '_', trim($spec));
-    }
-
-    public function createRecord(Request $request, $id): Response
-    {
-        $rawContent = $request->getContent();
-        $recordData = $this->converterFactory->getConverter()->read($rawContent);
-
-        if (empty($recordData)) {
-            throw new UnprocessableEntityHttpException('No record was provided.');
-        }
-
-        $dataType = $this->converterFactory->getConverter()->getDataType();
-        $recordIds = $dataType->getRecordId($recordData);
-        $objectIds = $dataType->getObjectId($recordData);
-
-        $variantJSON = json_encode($recordData);
-        $variantXML = preg_replace(
-            '/[\x00-\x08\x0B\x0C\x0E-\x1F]|\xED[\xA0-\xBF].|\xEF\xBF[\xBE\xBF]/',
-            "\xEF\xBF\xBD",
-            $request->getContent()
-        );
-
-        if($id !== null) {
-            $record = $this->recordRepository->findOneByProperty('recordIds', $id);
-        } else {
-            $record = null;
-        }
-
-        if ($record instanceof Record) {
-            $record->setRecordIds($recordIds);
-            $record->setObjectIds($objectIds);
-            $record->setSets($this->extractSetsFromRecord($variantXML));
-            $record->setRaw($variantXML);
-            $record->setJson($variantJSON);
-            $this->dm->persist($record);
-            $this->dm->flush();
-
-            $id = $record->getId();
-
-            if (!$id) {
-                throw new BadRequestHttpException('Could not store updated record.');
-            } else {
-                $response = Response::HTTP_NO_CONTENT;
-                $headers = [];
-            }
-        } else {
-            $record = new Record();
-            $record->setRecordIds($recordIds);
-            $record->setObjectIds($objectIds);
-            $record->setSets($this->extractSetsFromRecord($variantXML));
-            $record->setRaw($variantXML);
-            $record->setJson($variantJSON);
-            $this->dm->persist($record);
-            $this->dm->flush();
-
-            $id = $record->getId();
-
-            if (!$id) {
-                throw new BadRequestHttpException('Could not store new record.');
-            } else {
-                $response = Response::HTTP_CREATED;
-                $headers = [];
-            }
-
-        }
-        return new Response('', $response, $headers);
     }
 }
