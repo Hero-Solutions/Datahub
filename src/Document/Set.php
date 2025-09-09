@@ -3,6 +3,7 @@
 namespace App\Document;
 
 use App\Repository\SetRepository;
+use DateTime;
 use Doctrine\ODM\MongoDB\Mapping\Annotations as ODM;
 use Gedmo\Mapping\Annotation as Gedmo;
 use JMS\Serializer\Annotation as Serializer;
@@ -16,11 +17,11 @@ class Set
 
     #[ODM\Field(type: "date")]
     #[Gedmo\Timestampable(on: "create")]
-    private \DateTimeImmutable $created;
+    private DateTime $created;
 
     #[ODM\Field(type: "date")]
     #[Gedmo\Timestampable(on: "update")]
-    private \DateTimeImmutable $updated;
+    private DateTime $updated;
 
     #[ODM\Field(type: "string")]
     private string $spec;
@@ -32,8 +33,8 @@ class Set
     {
         $this->spec = $spec;
         $this->name = $name;
-        $this->created = new \DateTimeImmutable();
-        $this->updated = new \DateTimeImmutable();
+        $this->created = new DateTime();
+        $this->updated = new DateTime();
     }
 
     public function getId(): ?string
@@ -41,12 +42,12 @@ class Set
         return $this->id ?? null;
     }
 
-    public function getCreated(): \DateTimeImmutable
+    public function getCreated(): DateTime
     {
         return $this->created;
     }
 
-    public function getUpdated(): \DateTimeImmutable
+    public function getUpdated(): DateTime
     {
         return $this->updated;
     }
