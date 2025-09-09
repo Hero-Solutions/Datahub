@@ -56,12 +56,6 @@ class Record
         $this->updated = $now;
     }
 
-    #[Annotations\PostLoad]
-    public function onPostLoad(): void
-    {
-        $this->json = json_decode($this->json, true);
-    }
-
     public function getId(): string
     {
         return $this->id;
@@ -89,7 +83,7 @@ class Record
 
     public function getJson(): ?string
     {
-        return $this->json;
+        return $this->json ? json_decode($this->json, true) : null;
     }
 
     public function setJson(?string $json): void
