@@ -21,7 +21,7 @@ class Set
 
     #[ODM\Field(type: "date")]
     #[Gedmo\Timestampable(on: "update")]
-    private DateTime $updated;
+    private ?DateTime $updated;
 
     #[ODM\Field(type: "string")]
     private string $spec;
@@ -49,7 +49,7 @@ class Set
 
     public function getUpdated(): DateTime
     {
-        return $this->updated;
+        return $this->updated ?? $this->created;
     }
 
     public function getSpec(): string

@@ -29,7 +29,7 @@ class Record
 
     #[ODM\Field(type: "date")]
     #[Annotation\Timestampable(on: "update")]
-    private DateTime $updated;
+    private ?DateTime $updated;
 
     #[ODM\Field(type: "collection")]
     private array $sets = [];
@@ -68,7 +68,7 @@ class Record
 
     public function getUpdated(): DateTime
     {
-        return $this->updated;
+        return $this->updated ?? $this->created;
     }
 
     public function getSets(): array
