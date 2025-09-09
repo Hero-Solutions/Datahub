@@ -2,7 +2,6 @@
 
 namespace App\Repository;
 
-use App\Document\Record;
 use App\Document\Set;
 use Doctrine\ODM\MongoDB\DocumentManager;
 use Doctrine\ODM\MongoDB\Repository\DocumentRepository;
@@ -14,7 +13,7 @@ class SetRepository extends DocumentRepository
         parent::__construct($documentManager, $documentManager->getUnitOfWork(), $documentManager->getClassMetadata(Set::class));
     }
 
-    public function findOneByProperty(string $field, string $value): ?Record
+    public function findOneByProperty(string $field, string $value): ?Set
     {
         return $this->createQueryBuilder()
             ->field($field)->equals($value)

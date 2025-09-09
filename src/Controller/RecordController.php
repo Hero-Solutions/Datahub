@@ -148,7 +148,7 @@ class RecordController extends AbstractController
         $recordData = $this->converterFactory->getConverter()->read($rawContent);
 
         $this->logger->info('Headers: ' . $request->headers);
-        $this->logger->info('Content: ' . $recordData);
+        $this->logger->info('Content: ' . print_r($recordData));
 
         if (empty($recordData)) {
             throw new UnprocessableEntityHttpException('No record was provided.');
