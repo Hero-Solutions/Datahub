@@ -17,6 +17,7 @@ use DateTime;
     href: "expr('/api/v1/data/' ~ object.getUrlEncodedPrimaryRecordId())",
     exclusion: new Exclusion(groups: ["json", "xml"])
 )]
+#[Annotations\HasLifecycleCallbacks]
 class Record
 {
     #[Annotations\Id]

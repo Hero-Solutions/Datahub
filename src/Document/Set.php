@@ -9,6 +9,7 @@ use JMS\Serializer\Annotation as Serializer;
 
 #[Annotations\Document(collection: "Sets", repositoryClass: SetRepository::class)]
 #[Serializer\XmlRoot("set")]
+#[Annotations\HasLifecycleCallbacks]
 class Set
 {
     #[Annotations\Id]
