@@ -25,11 +25,11 @@ class Record
 
     #[ODM\Field(type: "date")]
     #[Annotation\Timestampable(on: "create")]
-    private ?DateTime $created;
+    private ?DateTime $created = null;
 
     #[ODM\Field(type: "date")]
     #[Annotation\Timestampable(on: "update")]
-    private ?DateTime $updated;
+    private ?DateTime $updated = null;
 
     #[ODM\Field(type: "collection")]
     private array $sets = [];
