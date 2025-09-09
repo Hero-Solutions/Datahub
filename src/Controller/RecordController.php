@@ -145,19 +145,10 @@ class RecordController extends AbstractController
     public function putRecordAction(Request $request, string $id): Response
     {
         $rawContent = $request->getContent();
-        $contentType = $request->headers->get('Content-Type');
+        $recordData = $this->converterFactory->getConverter()->read($rawContent);
 
         $this->logger->info('Headers: ' . $request->headers);
-        $this->logger->info('Content: ' . $request->getContent());
-
-        if (str_contains($contentType, 'xml')) {
-            $recordData = $this->parseXmlToArrayWithNamespaces($rawContent);
-            $this->logger->info('Content parsed: ' . print_r($recordData, true));
-        } elseif (str_contains($contentType, 'json')) {
-            $recordData = json_decode($rawContent, true);
-        } else {
-            $recordData = $request->request->all();
-        }
+        $this->logger->info('Content: ' . $recordData);
 
         if (empty($recordData)) {
             throw new UnprocessableEntityHttpException('No record was provided.');
