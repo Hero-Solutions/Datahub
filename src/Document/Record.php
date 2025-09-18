@@ -34,7 +34,7 @@ class Record
 
     #[Annotations\Field(type: "string")]
     #[Groups(["json"])]
-    private ?string $json = null;
+    private string|array|null $json = null;
 
     #[Annotations\Field(type: "string")]
     #[Groups(["xml"])]
@@ -81,12 +81,12 @@ class Record
         $this->sets = $sets;
     }
 
-    public function getJson(): ?string
+    public function getJson(): string|array|null
     {
-        return $this->json ?? null;
+        return $this->json ? json_decode($this->json) : null;
     }
 
-    public function setJson(?string $json): void
+    public function setJson(string|array|null $json): void
     {
         $this->json = $json;
     }

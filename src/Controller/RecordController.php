@@ -60,15 +60,18 @@ class RecordController extends AbstractController
     public function cgetRecordsAction(Request $request): Response
     {
         $offset = max(0, (int) $request->query->get('offset', 0));
-        $limit = (int) $request->query->get('limit', 25);
+        $limit = (int) $request->query->get('limit', 5);
 
         // Sanity checks
         if ($limit < 1) {
             return new Response('Limit must be greater than 0.', Response::HTTP_BAD_REQUEST);
         }
 
-        $limit = min($limit, 100); // Avoid massive queries
+        $limit = min($limit, 100);
         $records = $this->recordRepository->findBy([], null, $limit, $offset);
+        foreach($records as $record) {
+            $record->setJson(json_decode($record->getJson(), true));
+        }
         $total = $this->recordRepository->count();
 
         $offsetCollection = new RecordsOffsetRepresentation(
@@ -93,6 +96,7 @@ class RecordController extends AbstractController
         if ($request->getRequestFormat() === 'xml') {
             return new Response($record->getRaw(), Response::HTTP_OK, ['Content-Type' => 'application/xml']);
         }
+        $record->setJson(json_decode($record->getJson(), true));
 
         $hateoas = HateoasBuilder::create()->build();
         $context = SerializationContext::create()->setGroups(['json']);
