@@ -70,7 +70,7 @@ class RecordController extends AbstractController
         $limit = min($limit, 100);
         $records = $this->recordRepository->findBy([], null, $limit, $offset);
         foreach($records as $record) {
-            $record->setJson(json_decode($record->getJson(), true));
+            $record->convertJsonToArray();
         }
         $total = $this->recordRepository->count();
 
@@ -96,7 +96,7 @@ class RecordController extends AbstractController
         if ($request->getRequestFormat() === 'xml') {
             return new Response($record->getRaw(), Response::HTTP_OK, ['Content-Type' => 'application/xml']);
         }
-        $record->setJson(json_decode($record->getJson(), true));
+        $record->convertJsonToArray();
 
         $hateoas = HateoasBuilder::create()->build();
         $context = SerializationContext::create()->setGroups(['json']);

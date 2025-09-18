@@ -91,6 +91,11 @@ class Record
         $this->json = $json;
     }
 
+    public function convertJsonToArray(): void
+    {
+        $this->json = is_string($this->json) ? json_decode($this->json, true) : $this->json;
+    }
+
     public function getRaw(): ?string
     {
         return $this->raw;
