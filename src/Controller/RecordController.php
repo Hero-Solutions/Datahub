@@ -7,6 +7,7 @@ use App\Document\Record;
 use App\Document\Set;
 use App\Repository\RecordRepository;
 use App\Repository\SetRepository;
+use App\Representation\RecordsRepresentation;
 use Doctrine\ODM\MongoDB\DocumentManager;
 use DOMDocument;
 use DOMXPath;
@@ -70,7 +71,7 @@ class RecordController extends AbstractController
         $total = $this->recordRepository->count();
 
         $offsetCollection = new OffsetRepresentation(
-            new CollectionRepresentation($records, 'records'),
+            new RecordsRepresentation($records),
             'get_records',
             [ '_format' => $_format ],
             $offset,
