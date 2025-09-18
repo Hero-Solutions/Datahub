@@ -96,8 +96,6 @@ class RecordController extends AbstractController
             return new Response($record->getRaw(), Response::HTTP_OK, ['Content-Type' => 'application/xml']);
         }
 
-        $record->setJson(json_decode($record->getJson(), true));
-
         $hateoas = HateoasBuilder::create()->build();
         $context = SerializationContext::create()->setGroups(['json']);
         $json = $hateoas->serialize($record, 'json', $context);
