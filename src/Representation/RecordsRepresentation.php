@@ -14,6 +14,17 @@ use JMS\Serializer\Annotation as Serializer;
         content: 'expr(object.getResources())'
     )
 )]
-class RecordsRepresentation extends CollectionRepresentation
+class RecordsRepresentation
 {
+    private array $resources;
+
+    public function __construct(iterable $resources)
+    {
+        $this->resources = is_array($resources) ? $resources : iterator_to_array($resources);
+    }
+
+    public function getResources(): array
+    {
+        return $this->resources;
+    }
 }
