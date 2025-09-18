@@ -46,10 +46,19 @@ class DataTypeLido implements DataTypeInterface
 
     public function getObjectId($record): array
     {
-        return array_values(array_filter(
-            $record,
-            fn ($entry) => $entry['name'] === '{http://www.lido-schema.org}objectPublishedID'
-        ));
+        $result = [];
+
+        foreach ($record as $entry) {
+            if ($entry['name'] === '{http://www.lido-schema.org}objectPublishedID') {
+                $attributes = $entry['attributes'] ?? [];
+
+                if (!isset($attributes['{http://www.lido-schema.org}pref']) || $attributes['{http://www.lido-schema.org}pref'] === 'preferred') {
+                    $result[] = $entry['value'];
+                }
+            }
+        }
+
+        return $result;
     }
 
     public function getRecordId($record): array
