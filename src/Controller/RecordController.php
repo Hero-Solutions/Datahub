@@ -69,10 +69,6 @@ class RecordController extends AbstractController
         $records = $this->recordRepository->findBy([], null, $limit, $offset);
         $total = $this->recordRepository->count();
 
-        foreach ($records as $record) {
-            $record->setJson(json_decode($record->getJson(), true));
-        }
-
         $offsetCollection = new OffsetRepresentation(
             new CollectionRepresentation($records, 'records'),
             'get_records',
