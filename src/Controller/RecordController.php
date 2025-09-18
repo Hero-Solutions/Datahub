@@ -74,7 +74,7 @@ class RecordController extends AbstractController
         $offsetCollection = new RecordsOffsetRepresentation(
             new RecordsRepresentation($records),
             'get_records',
-            [ '_format' => $_format ],
+            [],
             $offset,
             $limit,
             $total
