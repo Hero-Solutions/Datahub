@@ -57,7 +57,7 @@ class RecordController extends AbstractController
 
     #[FOS\Get('/api/v1/data', name: 'get_records')]
     #[FOS\View(serializerGroups: ['list'], serializerEnableMaxDepthChecks: true)]
-    public function cgetRecordsAction(Request $request, $_format): Response
+    public function cgetRecordsAction(Request $request): Response
     {
         $offset = max(0, (int) $request->query->get('offset', 0));
         $limit = (int) $request->query->get('limit', 25);
