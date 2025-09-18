@@ -56,6 +56,12 @@ class Record
         $this->updated = $now;
     }
 
+    #[Annotations\PreUpdate]
+    public function preUpdate(): void
+    {
+        $this->updated = new DateTime();
+    }
+
     public function getId(): string
     {
         return $this->id;

@@ -156,12 +156,21 @@ class RecordController extends AbstractController
         }
 
         if ($record instanceof Record) {
-            $record->setRecordIds($recordIds);
-            $record->setObjectIds($objectIds);
-            $record->setSets($this->extractSetsFromRecord($variantXML));
-            $record->setRaw($variantXML);
-            $record->setJson($variantJSON);
-            $this->dm->persist($record);
+            if ($record->getRecordIds() !== $recordIds) {
+                $record->setRecordIds($recordIds);
+            }
+            if ($record->getObjectIds() !== $objectIds) {
+                $record->setObjectIds($objectIds);
+            }
+            if ($record->getSets() !== $this->extractSetsFromRecord($variantXML)) {
+                $record->setSets($this->extractSetsFromRecord($variantXML));
+            }
+            if ($record->getRaw() !== $variantXML) {
+                $record->setRaw($variantXML);
+            }
+            if ($record->getJson() !== $variantJSON) {
+                $record->setJson($variantJSON);
+            }
             $this->dm->flush();
 
             $id = $record->getId();

@@ -31,8 +31,6 @@ class Set
     {
         $this->spec = $spec;
         $this->name = $name;
-        $this->created = new DateTime();
-        $this->updated = new DateTime();
     }
 
     #[Annotations\PrePersist]
@@ -41,6 +39,12 @@ class Set
         $now = new DateTime();
         $this->created ??= $now;
         $this->updated = $now;
+    }
+
+    #[Annotations\PreUpdate]
+    public function preUpdate(): void
+    {
+        $this->updated = new DateTime();
     }
 
     public function getId(): ?string
