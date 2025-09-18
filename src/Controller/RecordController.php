@@ -55,7 +55,7 @@ class RecordController extends AbstractController
         $this->logger = $logger;
     }
 
-    #[FOS\Get('/api/v1/data.{_format}', name: 'get_records', requirements: ['format' => 'json|xml|lidoxml'])]
+    #[FOS\Get('/api/v1/data', name: 'get_records')]
     #[FOS\View(serializerGroups: ['list'], serializerEnableMaxDepthChecks: true)]
     public function cgetRecordsAction(Request $request, $_format): Response
     {
