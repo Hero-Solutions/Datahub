@@ -83,7 +83,7 @@ class Record
 
     public function getJson(): ?string
     {
-        return $this->json ? json_decode($this->json, true) : null;
+        return $this->json ?? null;
     }
 
     public function setJson(?string $json): void
