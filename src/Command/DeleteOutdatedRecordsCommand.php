@@ -48,20 +48,20 @@ class DeleteOutdatedRecordsCommand
             $oneDayBeforeMostRecent = new DateTime('@' . $mostRecentDate->getTimestamp());
             $oneDayBeforeMostRecent->modify('-1 day');
 
-            $updatedByObjectId = [];
+            $updatedByRecordIds = [];
             foreach ($updatedRecords as $updatedRecord) {
-                $updatedByObjectId[$updatedRecord->getObjectIds()] = $updatedRecord;
+                $updatedByRecordIds[$updatedRecord->getRecordIds()] = $updatedRecord;
             }
 
             foreach ($allRecords as $record) {
-                if (!isset($updatedByObjectId[$record->getObjectIds()])
-                || $updatedByObjectId[$record->getObjectIds()]->getUpdated() < $oneDayBeforeMostRecent) {
-                    $this->logAndOutput(LogLevel::INFO, 'Removing record ' . json_encode($record->getObjectIds()));
+                if (!isset($updatedByRecordIds[$record->getRecordIds()])
+                || $updatedByRecordIds[$record->getRecordIds()]->getUpdated() < $oneDayBeforeMostRecent) {
+                    $this->logAndOutput(LogLevel::INFO, 'Removing record ' . json_encode($record->getRecordIds()));
 
                     $this->recordRepository->getDocumentManager()->remove($record);
                     $this->recordRepository->getDocumentManager()->flush();
 
-                    $this->logAndOutput(LogLevel::INFO, 'Removed record ' . json_encode($record->getObjectIds()));
+                    $this->logAndOutput(LogLevel::INFO, 'Removed record ' . json_encode($record->getRecordIds()));
                 }
             }
             return Command::SUCCESS;
