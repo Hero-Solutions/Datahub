@@ -5,8 +5,10 @@ namespace App\Controller;
 use App\Builder\ConverterFactory;
 use App\Document\Record;
 use App\Document\Set;
+use App\Document\UpdatedRecord;
 use App\Repository\RecordRepository;
 use App\Repository\SetRepository;
+use App\Repository\UpdatedRecordRepository;
 use App\Representation\RecordsOffsetRepresentation;
 use App\Representation\RecordsRepresentation;
 use Doctrine\ODM\MongoDB\DocumentManager;
@@ -17,6 +19,7 @@ use Hateoas\HateoasBuilder;
 use Hateoas\Representation\CollectionRepresentation;
 use Hateoas\Representation\OffsetRepresentation;
 use JMS\Serializer\SerializationContext;
+use phpDocumentor\Reflection\Types\Array_;
 use Psr\Log\LoggerInterface;
 use SimpleXMLElement;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -32,6 +35,7 @@ use JMS\Serializer\SerializerInterface;
 class RecordController extends AbstractController
 {
     private RecordRepository $recordRepository;
+    private UpdatedRecordRepository $updatedRecordRepository;
     private DocumentManager $dm;
     private SerializerInterface $serializer;
     private ConverterFactory $converterFactory;
@@ -40,6 +44,7 @@ class RecordController extends AbstractController
 
     public function __construct(
         RecordRepository $recordRepository,
+        UpdatedRecordRepository $updatedRecordRepository,
         DocumentManager $dm,
         SerializerInterface $serializer,
         ConverterFactory $converterFactory,
@@ -48,6 +53,7 @@ class RecordController extends AbstractController
     )
     {
         $this->recordRepository = $recordRepository;
+        $this->updatedRecordRepository = $updatedRecordRepository;
         $this->dm = $dm;
         $this->serializer = $serializer;
         $this->converterFactory = $converterFactory;
@@ -151,8 +157,10 @@ class RecordController extends AbstractController
 
         if($id !== null) {
             $record = $this->recordRepository->findOneByProperty('recordIds', $id);
+            $updatedRecord = $this->updatedRecordRepository->findOneByProperty('recordIds', $id);
         } else {
             $record = null;
+            $updatedRecord = null;
         }
 
         if ($record instanceof Record) {
@@ -171,16 +179,6 @@ class RecordController extends AbstractController
             if ($record->getJson() !== $variantJSON) {
                 $record->setJson($variantJSON);
             }
-            $this->dm->flush();
-
-            $id = $record->getId();
-
-            if (!$id) {
-                throw new BadRequestHttpException('Could not store updated record.');
-            } else {
-                $response = Response::HTTP_NO_CONTENT;
-                $headers = [];
-            }
         } else {
             $record = new Record();
             $record->setRecordIds($recordIds);
@@ -189,18 +187,29 @@ class RecordController extends AbstractController
             $record->setRaw($variantXML);
             $record->setJson($variantJSON);
             $this->dm->persist($record);
-            $this->dm->flush();
-
-            $id = $record->getId();
-
-            if (!$id) {
-                throw new BadRequestHttpException('Could not store new record.');
-            } else {
-                $response = Response::HTTP_CREATED;
-                $headers = [];
-            }
-
         }
+
+        $this->dm->flush();
+
+        $id = $record->getId();
+
+        if (!$id) {
+            throw new BadRequestHttpException('Could not store updated record.');
+        } else {
+            $response = Response::HTTP_NO_CONTENT;
+            $headers = [];
+        }
+
+        if($updatedRecord instanceof UpdatedRecord) {
+            $updatedRecord->setUpdated();
+        } else {
+            $updatedRecord = new UpdatedRecord();
+            $updatedRecord->setRecordIds($recordIds);
+        }
+
+        $this->dm->persist($updatedRecord);
+        $this->dm->flush();
+
         return new Response('', $response, $headers);
     }
 
