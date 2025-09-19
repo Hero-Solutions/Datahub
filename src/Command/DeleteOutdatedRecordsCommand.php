@@ -10,7 +10,7 @@ use Psr\Log\LogLevel;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 
-#[AsCommand(name: 'app:deleted-outdated-records')]
+#[AsCommand(name: 'app:delete-outdated-records')]
 class DeleteOutdatedRecordsCommand
 {
     private RecordRepository $recordRepository;
