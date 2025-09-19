@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Command;
+
+use App\Repository\RecordRepository;
+use App\Repository\UpdatedRecordRepository;
+use DateTime;
+use Psr\Log\LoggerInterface;
+use Psr\Log\LogLevel;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+
+#[AsCommand(name: 'app:deleted-outdated-records')]
+class DeleteOutdatedRecordsCommand
+{
+    private RecordRepository $recordRepository;
+    private UpdatedRecordRepository $updatedRecordRepository;
+    private LoggerInterface $logger;
+
+    public function __construct(RecordRepository $recordRepository, UpdatedRecordRepository $updatedRecordRepository, LoggerInterface $logger)
+    {
+        $this->recordRepository = $recordRepository;
+        $this->updatedRecordRepository = $updatedRecordRepository;
+        $this->logger = $logger;
+    }
+
+    public function __invoke(): int
+    {
+        $allRecords = $this->recordRepository->findAll();
+        $updatedRecords = $this->updatedRecordRepository->findAll();
+        if (empty($updatedRecords)) {
+            $this->logAndOutput(LogLevel::ERROR, 'Error: no updated records.');
+            return Command::FAILURE;
+        }
+
+        $mostRecentDate = null;
+        foreach($updatedRecords as $record) {
+            if($mostRecentDate === null || $record->getUpdated() > $mostRecentDate) {
+                $mostRecentDate = $record->getUpdated();
+            }
+        }
+
+        //Only purge old records of the most recent record is at least 1 hour old
+        if($mostRecentDate > new DateTime('-1 hour')) {
+            $this->logAndOutput(LogLevel::INFO, 'Currently not removing any records, latest update is less than 1 hour ago.');
+            return Command::SUCCESS;
+        } else {
+            $oneDayBeforeMostRecent = new DateTime('@' . $mostRecentDate->getTimestamp());
+            $oneDayBeforeMostRecent->modify('-1 day');
+
+            $updatedByObjectId = [];
+            foreach ($updatedRecords as $updatedRecord) {
+                $updatedByObjectId[$updatedRecord->getObjectIds()] = $updatedRecord;
+            }
+
+            foreach ($allRecords as $record) {
+                if (!isset($updatedByObjectId[$record->getObjectIds()])
+                || $updatedByObjectId[$record->getObjectIds()]->getUpdated() < $oneDayBeforeMostRecent) {
+                    $this->logAndOutput(LogLevel::INFO, 'Removing record ' . json_encode($record->getObjectIds()));
+
+                    $this->recordRepository->getDocumentManager()->remove($record);
+                    $this->recordRepository->getDocumentManager()->flush();
+
+                    $this->logAndOutput(LogLevel::INFO, 'Removed record ' . json_encode($record->getObjectIds()));
+                }
+            }
+            return Command::SUCCESS;
+        }
+    }
+
+    private function logAndOutput(string $level, string $message): void
+    {
+        $this->logger->log($level, $message);
+        echo $message . PHP_EOL;
+    }
+}

@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Document\Record;
 use App\Document\Set;
+use DateTime;
 use Doctrine\ODM\MongoDB\DocumentManager;
 use Doctrine\ODM\MongoDB\MongoDBException;
 use Doctrine\ODM\MongoDB\Repository\DocumentRepository;
@@ -48,7 +49,7 @@ class RecordRepository extends DocumentRepository
         return $builder->getQuery()->execute();
     }
 
-    public function findByUpdatedBetween(?\DateTime $from = null, ?\DateTime $until = null, ?int $limit = null, ?int $offset = null, bool $count = false)
+    public function findByUpdatedBetween(?DateTime $from = null, ?DateTime $until = null, ?int $limit = null, ?int $offset = null, bool $count = false)
     {
         $builder = $this->createQueryBuilder();
 
