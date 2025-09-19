@@ -50,12 +50,13 @@ class DeleteOutdatedRecordsCommand
 
             $updatedByRecordIds = [];
             foreach ($updatedRecords as $updatedRecord) {
-                $updatedByRecordIds[$updatedRecord->getRecordIds()] = $updatedRecord;
+                $key = implode(',', $updatedRecord->getRecordIds());
+                $updatedByRecordIds[$key] = $updatedRecord;
             }
 
             foreach ($allRecords as $record) {
-                if (!isset($updatedByRecordIds[$record->getRecordIds()])
-                || $updatedByRecordIds[$record->getRecordIds()]->getUpdated() < $oneDayBeforeMostRecent) {
+                $key = implode(',', $record->getRecordIds());
+                if (!isset($updatedByRecordIds[$key]) || $updatedByRecordIds[$key]->getUpdated() < $oneDayBeforeMostRecent) {
                     $this->logAndOutput(LogLevel::INFO, 'Removing record ' . json_encode($record->getRecordIds()));
 
                     $this->recordRepository->getDocumentManager()->remove($record);
