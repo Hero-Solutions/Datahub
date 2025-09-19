@@ -45,6 +45,7 @@ class DeleteOutdatedRecordsCommand
             $this->logAndOutput(LogLevel::INFO, 'Currently not removing any records, latest update is less than 1 hour ago.');
             return Command::SUCCESS;
         } else {
+
             $oneDayBeforeMostRecent = new DateTime('@' . $mostRecentDate->getTimestamp());
             $oneDayBeforeMostRecent->modify('-1 day');
 
@@ -54,16 +55,25 @@ class DeleteOutdatedRecordsCommand
                 $updatedByRecordIds[$key] = $updatedRecord;
             }
 
+            $removed = 0;
             foreach ($allRecords as $record) {
                 $key = implode(',', $record->getRecordIds());
                 if (!isset($updatedByRecordIds[$key]) || $updatedByRecordIds[$key]->getUpdated() < $oneDayBeforeMostRecent) {
 
                     $this->recordRepository->getDocumentManager()->remove($record);
-                    $this->recordRepository->getDocumentManager()->flush();
+                    $removed++;
+                    if($removed === 100) {
+                        $this->recordRepository->getDocumentManager()->flush();
+                        $removed = 0;
+                    }
 
                     $this->logAndOutput(LogLevel::INFO, 'Removed record ' . json_encode($record->getRecordIds()));
                 }
             }
+            if($removed > 0) {
+                $this->recordRepository->getDocumentManager()->flush();
+            }
+
             return Command::SUCCESS;
         }
     }
