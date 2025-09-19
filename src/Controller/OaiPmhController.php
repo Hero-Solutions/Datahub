@@ -2,11 +2,9 @@
 
 namespace App\Controller;
 
-use App\OaiPmh\Infrastructure\Repository\Repository;
 use App\Repository\OAIRepository;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Picturae\OaiPmh\Provider;
-use Psr\Http\Message\ServerRequestInterface;
 use Symfony\Bridge\PsrHttpMessage\Factory\HttpFoundationFactory;
 use Symfony\Bridge\PsrHttpMessage\Factory\PsrHttpFactory;
 use Symfony\Component\HttpFoundation\Request;

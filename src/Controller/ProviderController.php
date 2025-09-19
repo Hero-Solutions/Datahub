@@ -2,7 +2,7 @@
 
 namespace App\Controller;
 
-use App\Repository\Repository;
+use App\Repository\OAIRepository;
 use Picturae\OaiPmh\Provider;
 use Symfony\Bridge\PsrHttpMessage\Factory\PsrHttpFactory;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -12,9 +12,9 @@ use Symfony\Component\Routing\Annotation\Route;
 
 class ProviderController extends AbstractController
 {
-    private Repository $repository;
+    private OAIRepository $repository;
 
-    public function __construct(Repository $repository)
+    public function __construct(OAIRepository $repository)
     {
         $this->repository = $repository;
     }
@@ -35,6 +35,4 @@ class ProviderController extends AbstractController
             $psrResponse->getHeaders()
         );
     }
-
-
 }
