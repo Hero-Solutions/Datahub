@@ -148,6 +148,9 @@ class RecordController extends AbstractController
         $recordIds = $dataType->getRecordId($recordData);
         $objectIds = $dataType->getObjectId($recordData);
 
+        //TODO fetch record ID prefix and store in updated record, so that we check institution per institution
+        //this way, if KMSKA server is offline, we don't delete all their records
+
         $variantJSON = json_encode($recordData);
         $variantXML = preg_replace(
             '/[\x00-\x08\x0B\x0C\x0E-\x1F]|\xED[\xA0-\xBF].|\xEF\xBF[\xBE\xBF]/',
@@ -203,7 +206,17 @@ class RecordController extends AbstractController
         if($updatedRecord instanceof UpdatedRecord) {
             $updatedRecord->setUpdated();
         } else {
-            $updatedRecord = new UpdatedRecord();
+            $prefix = "";
+            foreach($recordIds as $recordId) {
+                $pos = strrpos($recordId, ":");
+                if ($pos !== false) {
+                    $prefix = substr($recordId, 0, $pos);
+                    break;
+                } else {
+                    $prefix = $recordId;
+                }
+            }
+            $updatedRecord = new UpdatedRecord($prefix);
             $updatedRecord->setRecordIds($recordIds);
         }
 

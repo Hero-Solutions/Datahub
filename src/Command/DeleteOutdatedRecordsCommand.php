@@ -33,49 +33,61 @@ class DeleteOutdatedRecordsCommand
             return Command::FAILURE;
         }
 
-        $mostRecentDate = null;
-        foreach($updatedRecords as $record) {
-            if($mostRecentDate === null || $record->getUpdated() > $mostRecentDate) {
-                $mostRecentDate = $record->getUpdated();
+        $recordsByPrefix = [];
+        foreach ($updatedRecords as $record) {
+            if(!array_key_exists($record->getPrefix(), $recordsByPrefix)) {
+                $recordsByPrefix[$record->getPrefix()] = [];
             }
+            $recordsByPrefix[$record->getPrefix()][] = $record;
         }
 
-        //Only purge old records of the most recent record is at least 1 hour old
-        if($mostRecentDate > new DateTime('-1 hour')) {
-            $this->logAndOutput(LogLevel::INFO, 'Currently not removing any records, latest update is less than 1 hour ago.');
-            return Command::SUCCESS;
-        } else {
+        $removed = 0;
+        //Loop through each prefix, because each institution may have different update times
+        foreach($recordsByPrefix as $prefix => $records) {
 
-            $oneDayBeforeMostRecent = new DateTime('@' . $mostRecentDate->getTimestamp());
-            $oneDayBeforeMostRecent->modify('-1 day');
-
-            $updatedByRecordIds = [];
-            foreach ($updatedRecords as $updatedRecord) {
-                $key = implode(',', $updatedRecord->getRecordIds());
-                $updatedByRecordIds[$key] = $updatedRecord;
-            }
-
-            $removed = 0;
-            foreach ($allRecords as $record) {
-                $key = implode(',', $record->getRecordIds());
-                if (!isset($updatedByRecordIds[$key]) || $updatedByRecordIds[$key]->getUpdated() < $oneDayBeforeMostRecent) {
-
-                    $this->recordRepository->getDocumentManager()->remove($record);
-                    $removed++;
-                    if($removed === 100) {
-                        $this->recordRepository->getDocumentManager()->flush();
-                        $removed = 0;
-                    }
-
-                    $this->logAndOutput(LogLevel::INFO, 'Removed record ' . json_encode($record->getRecordIds()));
+            $mostRecentDate = null;
+            foreach($records as $record) {
+                if($mostRecentDate === null || $record->getUpdated() > $mostRecentDate) {
+                    $mostRecentDate = $record->getUpdated();
                 }
             }
-            if($removed > 0) {
-                $this->recordRepository->getDocumentManager()->flush();
-            }
 
-            return Command::SUCCESS;
+            //Only purge old records of the most recent record is at least 1 hour old
+            if($mostRecentDate > new DateTime('-1 hour')) {
+                $this->logAndOutput(LogLevel::INFO, 'Currently not removing any records, latest update is less than 1 hour ago.');
+                return Command::SUCCESS;
+            } else {
+
+                $oneDayBeforeMostRecent = new DateTime('@' . $mostRecentDate->getTimestamp());
+                $oneDayBeforeMostRecent->modify('-1 day');
+
+                $updatedByRecordIds = [];
+                foreach ($records as $updatedRecord) {
+                    $key = implode(',', $updatedRecord->getRecordIds());
+                    $updatedByRecordIds[$key] = $updatedRecord;
+                }
+
+                foreach ($allRecords as $record) {
+                    $key = implode(',', $record->getRecordIds());
+                    if (!isset($updatedByRecordIds[$key]) || $updatedByRecordIds[$key]->getUpdated() < $oneDayBeforeMostRecent) {
+
+                        $this->recordRepository->getDocumentManager()->remove($record);
+                        $removed++;
+                        if ($removed === 100) {
+                            $this->recordRepository->getDocumentManager()->flush();
+                            $removed = 0;
+                        }
+
+                        $this->logAndOutput(LogLevel::INFO, 'Removed record ' . json_encode($record->getRecordIds()));
+                    }
+                }
+            }
         }
+        if($removed > 0) {
+            $this->recordRepository->getDocumentManager()->flush();
+        }
+
+        return Command::SUCCESS;
     }
 
     private function logAndOutput(string $level, string $message): void

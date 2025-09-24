@@ -12,6 +12,9 @@ class UpdatedRecord
     #[Annotations\Id]
     private string $id;
 
+    #[Annotations\Field(type: "string")]
+    private string $prefix;
+
     #[Annotations\Field(type: "date")]
     private ?DateTime $updated = null;
 
@@ -19,14 +22,25 @@ class UpdatedRecord
     #[Annotations\Index(unique: true)]
     private array $recordIds = [];
 
-    public function __construct()
+    public function __construct(string $prefix)
     {
+        $this->prefix = $prefix;
         $this->updated = new DateTime();
     }
 
     public function getId(): string
     {
         return $this->id;
+    }
+
+    public function getPrefix(): string
+    {
+        return $this->prefix;
+    }
+
+    public function setPrefix(string $prefix): void
+    {
+        $this->prefix = $prefix;
     }
 
     public function getUpdated(): DateTime
