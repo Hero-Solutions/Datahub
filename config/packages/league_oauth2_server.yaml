@@ -9,6 +9,8 @@ league_oauth2_server:
         enable_refresh_token_grant: true
         enable_auth_code_grant: true
         persist_access_token: true
+        access_token_ttl: 'P1D'
+        refresh_token_ttl: 'P30D'
     resource_server:
         public_key: 'file://%env(resolve:OAUTH_PUBLIC_KEY)%'
     scopes:
