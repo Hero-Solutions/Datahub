@@ -8,11 +8,13 @@ use League\OAuth2\Server\Entities\AccessTokenEntityInterface;
 use League\OAuth2\Server\Entities\ClientEntityInterface;
 use League\OAuth2\Server\Entities\UserEntityInterface;
 use League\OAuth2\Server\Repositories\AccessTokenRepositoryInterface;
+use Psr\Log\LoggerInterface;
 
 class AccessTokenRepository implements AccessTokenRepositoryInterface
 {
     public function __construct(
-        private DocumentManager $documentManager
+        private DocumentManager $documentManager,
+        private LoggerInterface $logger
     ) {}
 
     public function getNewToken(ClientEntityInterface $clientEntity, array $scopes, $userIdentifier = null): AccessTokenEntityInterface
@@ -33,6 +35,12 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
 
     public function persistNewAccessToken(AccessTokenEntityInterface $accessTokenEntity): void
     {
+        $this->logger->info('persistNewAccessToken called', [
+            'id' => $accessTokenEntity->getIdentifier(),
+            'client' => $accessTokenEntity->getClient()->getIdentifier(),
+            'user' => $accessTokenEntity->getUserIdentifier(),
+            'expires' => $accessTokenEntity->getExpiryDateTime()?->format('c'),
+        ]);
         $this->documentManager->persist($accessTokenEntity);
         $this->documentManager->flush();
     }
