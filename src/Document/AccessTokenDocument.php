@@ -2,6 +2,8 @@
 
 namespace App\Document;
 
+use DateTime;
+use DateTimeInterface;
 use Doctrine\ODM\MongoDB\Mapping\Annotations as ODM;
 
 #[ODM\Document(collection: 'AccessToken')]
@@ -20,7 +22,7 @@ class AccessTokenDocument
     private array $scopes = [];
 
     #[ODM\Field(type: 'date')]
-    private \DateTimeImmutable $expiresAt;
+    private DateTime $expiresAt;
 
     #[ODM\Field(type: 'bool')]
     private bool $revoked = false;
@@ -65,14 +67,19 @@ class AccessTokenDocument
         $this->scopes = $scopes;
     }
 
-    public function getExpiresAt(): \DateTimeImmutable
+    public function getExpiresAt(): DateTime
     {
         return $this->expiresAt;
     }
 
-    public function setExpiresAt(\DateTimeImmutable $expiresAt): void
+    public function setExpiresAt(DateTimeInterface $expiresAt): void
     {
-        $this->expiresAt = $expiresAt;
+        if ($expiresAt instanceof DateTime) {
+            $this->expiresAt = $expiresAt;
+            return;
+        }
+
+        $this->expiresAt = new DateTime($expiresAt->format('Y-m-d H:i:s.u'), $expiresAt->getTimezone());
     }
 
     public function isRevoked(): bool
