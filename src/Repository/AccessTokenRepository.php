@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Security\AccessToken;
+use Doctrine\ODM\MongoDB\DocumentManager;
 use League\OAuth2\Server\Entities\AccessTokenEntityInterface;
 use League\OAuth2\Server\Entities\ClientEntityInterface;
 use League\OAuth2\Server\Entities\UserEntityInterface;
@@ -10,6 +11,10 @@ use League\OAuth2\Server\Repositories\AccessTokenRepositoryInterface;
 
 class AccessTokenRepository implements AccessTokenRepositoryInterface
 {
+    public function __construct(
+        private DocumentManager $documentManager
+    ) {}
+
     public function getNewToken(ClientEntityInterface $clientEntity, array $scopes, $userIdentifier = null): AccessTokenEntityInterface
     {
         $user = null;
@@ -28,6 +33,8 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
 
     public function persistNewAccessToken(AccessTokenEntityInterface $accessTokenEntity): void
     {
+        $this->documentManager->persist($accessTokenEntity);
+        $this->documentManager->flush();
     }
 
     public function revokeAccessToken($tokenId): void
