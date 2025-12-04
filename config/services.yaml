@@ -64,7 +64,6 @@ services:
     App\Repository\AccessTokenRepository:
         arguments:
             $documentManager: '@doctrine_mongodb.odm.document_manager'
-            $logger: '@monolog.logger'
         public: true
 
     League\OAuth2\Server\Repositories\AccessTokenRepositoryInterface: '@App\Repository\AccessTokenRepository'
