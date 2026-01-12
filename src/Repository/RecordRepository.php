@@ -24,7 +24,7 @@ class RecordRepository extends DocumentRepository
             ->getSingleResult();
     }
 
-    public function findByCriteria(array $criteria = [], ?array $orderBy = null, ?int $limit = null, ?int $offset = null)
+    public function findByCriteria(array $criteria = [], ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array
     {
         $builder = $this->createQueryBuilder();
 
@@ -49,7 +49,7 @@ class RecordRepository extends DocumentRepository
         return $builder->getQuery()->execute()->toArray();
     }
 
-    public function findByUpdatedBetween(?DateTime $from = null, ?DateTime $until = null, ?int $limit = null, ?int $offset = null, bool $count = false)
+    public function findByUpdatedBetween(?DateTime $from = null, ?DateTime $until = null, ?int $limit = null, ?int $offset = null, bool $count = false): array|int
     {
         $builder = $this->createQueryBuilder();
 
@@ -89,7 +89,7 @@ class RecordRepository extends DocumentRepository
      */
     public function findByBetweenFromUntil(mixed $from = null, mixed $until = null,
                                            ?int   $limit = null, ?int $offset = null,
-                                           bool  $count = false): array
+                                           bool  $count = false): array|int
     {
         $builder = $this->createQueryBuilder('Record');
 
@@ -117,7 +117,7 @@ class RecordRepository extends DocumentRepository
 
         if ($count) {
             $builder = $builder->count();
-            return [$builder->getQuery()->execute()];
+            return $builder->getQuery()->execute();
         } else {
             return $builder->getQuery()->execute()->toArray();
         }
