@@ -72,7 +72,7 @@ class Server {
     public function Identify() {
         if (count($this->args) > 0) {
             foreach ($this->args as $key => $val) {
-                $this->errors[] = new Exception('badArgument');
+                $this->errors[] = new Exception('badArgument: test ');
             }
         } else {
             foreach ($this->identifyResponse as $key => $val) {
@@ -85,7 +85,7 @@ class Server {
         $identifier = '';
         foreach ($this->args as $argument => $value) {
             if ($argument != 'identifier') {
-                $this->errors[] = new Exception('badArgument');
+                $this->errors[] = new Exception('badArgument: test');
             } else {
                 $identifier = $value;
             }
@@ -111,7 +111,7 @@ class Server {
     public function ListSets() {
         if (isset($this->args['resumptionToken'])) {
             if (count($this->args) > 1) {
-                $this->errors[] = new Exception('badArgument');
+                $this->errors[] = new Exception('badArgument: test');
             } else {
                 $this->errors[] = new Exception('badResumptionToken');
             }
@@ -122,7 +122,7 @@ class Server {
 
     public function GetRecord() {
         if (!isset($this->args['identifier']) || !isset($this->args['metadataPrefix'])) {
-            $this->errors[] = new Exception('badArgument');
+            $this->errors[] = new Exception('badArgument: test');
         } else {
             $metadataFormats = call_user_func($this->listMetadataFormatsCallback);
             if (!isset($metadataFormats[$this->args['metadataPrefix']])) {
