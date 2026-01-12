@@ -52,7 +52,7 @@ class DeleteOutdatedRecordsCommand
                 }
             }
 
-            //Only purge old records of the most recent record is at least 1 hour old
+            //Only purge old records if the most recent record is at least 1 hour old
             if($mostRecentDate > new DateTime('-1 hour')) {
                 $this->logAndOutput(LogLevel::INFO, 'Currently not removing any records, latest update is less than 1 hour ago.');
                 return Command::SUCCESS;

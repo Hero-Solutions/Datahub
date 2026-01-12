@@ -289,7 +289,16 @@ class Server {
         if ($datetime === false) {
             $datetime = \DateTime::createFromFormat('Y-m-d', $date);
         }
-        return ($datetime !== false) && ($datetime->getLastErrors() !== false);
+
+        if ($datetime === false) {
+            return false;
+        }
+
+        $errors = \DateTime::getLastErrors();
+        if ($errors === false) {
+            return true;
+        }
+        return $errors['error_count'] === 0;
     }
 
 }
