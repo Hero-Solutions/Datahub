@@ -46,7 +46,7 @@ class RecordRepository extends DocumentRepository
             $builder->skip($offset);
         }
 
-        return $builder->getQuery()->execute();
+        return $builder->getQuery()->execute()->toArray();
     }
 
     public function findByUpdatedBetween(?DateTime $from = null, ?DateTime $until = null, ?int $limit = null, ?int $offset = null, bool $count = false)
@@ -69,7 +69,7 @@ class RecordRepository extends DocumentRepository
             $builder->skip($offset);
         }
 
-        return $count ? $builder->count()->getQuery()->execute() : $builder->getQuery()->execute();
+        return $count ? $builder->count()->getQuery()->execute()->toArray() : $builder->getQuery()->execute()->toArray();
     }
 
     /**
@@ -119,7 +119,7 @@ class RecordRepository extends DocumentRepository
             $builder = $builder->count();
         }
 
-        return $builder->getQuery()->execute();
+        return $builder->getQuery()->execute()->toArray();
     }
 
     public function count(): int
