@@ -117,7 +117,7 @@ class RecordRepository extends DocumentRepository
 
         if ($count) {
             $builder = $builder->count();
-            return $builder->getQuery()->execute();
+            return [$builder->getQuery()->execute()];
         } else {
             return $builder->getQuery()->execute()->toArray();
         }
