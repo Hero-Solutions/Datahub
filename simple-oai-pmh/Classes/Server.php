@@ -158,7 +158,7 @@ class Server {
         $until = isset($this->args['until']) ? $this->args['until'] : '';
         if (isset($this->args['resumptionToken'])) {
             if (count($this->args) > 1) {
-                $this->errors[] = new Exception('badArgument');
+                $this->errors[] = new Exception('badArgument: test 0');
             } else {
                 if (!file_exists($this->token_prefix.$this->args['resumptionToken'])) {
                     $this->errors[] = new Exception('badResumptionToken');
@@ -176,7 +176,7 @@ class Server {
             }
         } else {
             if (!isset($this->args['metadataPrefix'])) {
-                $this->errors[] = new Exception('badArgument');
+                $this->errors[] = new Exception('badArgument: test zero');
             } else {
                 $metadataFormats = call_user_func($this->listMetadataFormatsCallback);
                 if (!isset($metadataFormats[$this->args['metadataPrefix']])) {
@@ -195,12 +195,12 @@ class Server {
             }
             if (isset($this->args['until'])) {
                 if (!$this->checkDateFormat($this->args['until'])) {
-                    $this->errors[] = new Exception('badArgument');
+                    $this->errors[] = new Exception('badArgument: test 1');
                 }
             }
             if (isset($this->args['from']) && isset($this->args['until'])) {
                 if (strlen($this->args['from']) !== strlen($this->args['until'])) {
-                    $this->errors[] = new Exception('badArgument');
+                    $this->errors[] = new Exception('badArgument: test2');
                 }
             }
             if (isset($this->args['set'])) {
