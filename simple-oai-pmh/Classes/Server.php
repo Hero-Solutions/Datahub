@@ -156,6 +156,7 @@ class Server {
         $metadataPrefix = isset($this->args['metadataPrefix']) ? $this->args['metadataPrefix'] : '';
         $from = isset($this->args['from']) ? $this->args['from'] : '';
         $until = isset($this->args['until']) ? $this->args['until'] : '';
+
         if (isset($this->args['resumptionToken'])) {
             if (count($this->args) > 1) {
                 $this->errors[] = new Exception('badArgument: test 0');
@@ -237,7 +238,7 @@ class Server {
                     $this->response->createResumptionToken($restoken, $expirationDatetime, $records_count, $deliveredRecords-$maxItems);
                 }
             } catch (Exception $e) {
-                $this->errors[] = $e;
+                $this->errors[] = $e . ' oi';
             }
         }
     }
