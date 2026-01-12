@@ -69,7 +69,7 @@ class RecordRepository extends DocumentRepository
             $builder->skip($offset);
         }
 
-        return $count ? $builder->count()->getQuery()->execute()->toArray() : $builder->getQuery()->execute()->toArray();
+        return $count ? $builder->count()->getQuery()->execute() : $builder->getQuery()->execute()->toArray();
     }
 
     /**
@@ -117,9 +117,10 @@ class RecordRepository extends DocumentRepository
 
         if ($count) {
             $builder = $builder->count();
+            return $builder->getQuery()->execute();
+        } else {
+            return $builder->getQuery()->execute()->toArray();
         }
-
-        return $builder->getQuery()->execute()->toArray();
     }
 
     public function count(): int
