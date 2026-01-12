@@ -185,7 +185,12 @@ class Server {
             }
             if (isset($this->args['from'])) {
                 if (!$this->checkDateFormat($this->args['from'])) {
-                    $this->errors[] = new Exception('badArgument');
+                    //Old
+                    // $this->errors[] = new Exception('badArgument');
+                    //New
+                    $lastError = error_get_last();
+                    $debugMsg = $lastError ? $lastError['message'] . ' in ' . $lastError['file'] . ':' . $lastError['line'] : 'Unknown PHP error';
+                    $this->errors[] = new Exception('badArgument: ' . $debugMsg);
                 }
             }
             if (isset($this->args['until'])) {
