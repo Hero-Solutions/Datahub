@@ -130,8 +130,7 @@ class RecordController extends AbstractController
     {
         $format = $request->getRequestFormat();
 
-        // Exact legacy behaviour
-        if ($format === 'xml' || $format === 'lidoxml') {
+        if ($format === 'xml') {
             return new Response(
                 $record->getRaw(),
                 Response::HTTP_OK,
