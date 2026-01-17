@@ -61,23 +61,34 @@ class RecordController extends AbstractController
         $this->logger = $logger;
     }
 
-    #[FOS\Get('/api/v1/data', name: 'get_records')]
+    #[FOS\Get(
+        '/api/v1/data',
+        name: 'get_records',
+        defaults: ['_format' => 'json']
+    )]
+    #[FOS\Get(
+        '/api/v1/data.{_format}',
+        name: 'get_records_with_format',
+        requirements: ['_format' => '.+'],
+        defaults: ['_format' => 'json']
+    )]
     #[FOS\View(serializerGroups: ['list'], serializerEnableMaxDepthChecks: true)]
     public function cgetRecordsAction(Request $request): Response
     {
         $offset = max(0, (int) $request->query->get('offset', 0));
-        $limit = (int) $request->query->get('limit', 5);
+        $limit  = (int) $request->query->get('limit', 5);
 
-        // Sanity checks
         if ($limit < 1) {
             return new Response('Limit must be greater than 0.', Response::HTTP_BAD_REQUEST);
         }
 
         $limit = min($limit, 100);
+
         $records = $this->recordRepository->findBy([], null, $limit, $offset);
-        foreach($records as $record) {
+        foreach ($records as $record) {
             $record->convertJsonToArray();
         }
+
         $total = $this->recordRepository->count();
 
         $offsetCollection = new RecordsOffsetRepresentation(
@@ -92,16 +103,40 @@ class RecordController extends AbstractController
         $context = SerializationContext::create()->setGroups(['Default', 'json']);
         $json = $this->serializer->serialize($offsetCollection, 'json', $context);
 
-        return new Response($json, Response::HTTP_OK, ['Content-Type' => 'application/hal+json']);
+        return new Response(
+            $json,
+            Response::HTTP_OK,
+            ['Content-Type' => 'application/hal+json']
+        );
     }
 
-    #[FOS\Get('/api/v1/data/{recordIds}', requirements: ['recordIds' => '.+?'])]
+    #[FOS\Get(
+        '/api/v1/data/{recordIds}',
+        requirements: ['recordIds' => '.+?'],
+        defaults: ['_format' => 'json']
+    )]
+    #[FOS\Get(
+        '/api/v1/data/{recordIds}.{_format}',
+        requirements: [
+            'recordIds' => '.+?',
+            '_format' => '.+'
+        ],
+        defaults: ['_format' => 'json']
+    )]
     #[FOS\View(serializerGroups: ['single'], serializerEnableMaxDepthChecks: true)]
     public function getRecordAction(Request $request, Record $record): Response
     {
-        if ($request->getRequestFormat() === 'xml') {
-            return new Response($record->getRaw(), Response::HTTP_OK, ['Content-Type' => 'application/xml']);
+        $format = $request->getRequestFormat();
+
+        // Exact legacy behaviour
+        if ($format === 'xml' || $format === 'lidoxml') {
+            return new Response(
+                $record->getRaw(),
+                Response::HTTP_OK,
+                ['Content-Type' => 'application/xml']
+            );
         }
+
         $record->convertJsonToArray();
 
         $hateoas = HateoasBuilder::create()->build();
