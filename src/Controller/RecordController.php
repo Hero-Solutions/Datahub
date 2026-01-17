@@ -95,7 +95,14 @@ class RecordController extends AbstractController
         return new Response($json, Response::HTTP_OK, ['Content-Type' => 'application/hal+json']);
     }
 
-    #[FOS\Get('/api/v1/data/{recordIds}', requirements: ['recordIds' => '.+?'])]
+    #[FOS\Get(
+        '/api/v1/data/{recordIds}.{_format}',
+        requirements: [
+            'recordIds' => '.+?',
+            '_format' => '.+'
+        ],
+        defaults: ['_format' => 'json']
+    )]
     #[FOS\View(serializerGroups: ['single'], serializerEnableMaxDepthChecks: true)]
     public function getRecordAction(Request $request, Record $record): Response
     {
