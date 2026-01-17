@@ -69,7 +69,7 @@ class RecordController extends AbstractController
     #[FOS\Get(
         '/api/v1/data.{_format}',
         name: 'get_records_with_format',
-        requirements: ['_format' => '.+'],
+        requirements: ['_format' => '[^.]+'],
         defaults: ['_format' => 'json']
     )]
     #[FOS\View(serializerGroups: ['list'], serializerEnableMaxDepthChecks: true)]
@@ -119,7 +119,7 @@ class RecordController extends AbstractController
         '/api/v1/data/{recordIds}.{_format}',
         requirements: [
             'recordIds' => '.+?',
-            '_format' => '.+'
+            '_format' => '[^.]+'
         ],
         defaults: ['_format' => 'json']
     )]
