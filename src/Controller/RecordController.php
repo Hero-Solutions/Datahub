@@ -111,15 +111,17 @@ class RecordController extends AbstractController
     }
 
     #[FOS\Get(
-        '/api/v1/data/{recordIds}',
-        requirements: ['recordIds' => '.+?'],
+        '/api/v1/data/{recordIds}.{_format}',
+        requirements: [
+            'recordIds' => '.+(?=\.[^.]+$)',
+            '_format' => '[^.]+'
+        ],
         defaults: ['_format' => 'json']
     )]
     #[FOS\Get(
-        '/api/v1/data/{recordIds}.{_format}',
+        '/api/v1/data/{recordIds}',
         requirements: [
-            'recordIds' => '.+?',
-            '_format' => '[^.]+'
+            'recordIds' => '.+'
         ],
         defaults: ['_format' => 'json']
     )]
