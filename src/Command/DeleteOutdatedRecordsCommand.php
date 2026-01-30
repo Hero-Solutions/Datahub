@@ -26,6 +26,11 @@ class DeleteOutdatedRecordsCommand
 
     public function __invoke(): int
     {
+        return $this->deleteOutdatedRecords(false);
+    }
+
+    public function deleteOutdatedRecords(bool $dryRun): int
+    {
         $allRecords = $this->recordRepository->findAll();
         $updatedRecords = $this->updatedRecordRepository->findAll();
         if (empty($updatedRecords)) {
@@ -71,14 +76,17 @@ class DeleteOutdatedRecordsCommand
                     $key = implode(',', $record->getRecordIds());
                     if (!isset($updatedByRecordIds[$key]) || $updatedByRecordIds[$key]->getUpdated() < $oneDayBeforeMostRecent) {
 
-                        $this->recordRepository->getDocumentManager()->remove($record);
-                        $removed++;
-                        if ($removed === 100) {
-                            $this->recordRepository->getDocumentManager()->flush();
-                            $removed = 0;
+                        if(!$dryRun) {
+                            $this->recordRepository->getDocumentManager()->remove($record);
+                            $removed++;
+                            if ($removed === 100) {
+                                $this->recordRepository->getDocumentManager()->flush();
+                                $removed = 0;
+                            }
+                            $this->logAndOutput(LogLevel::INFO, 'Removed record ' . json_encode($record->getRecordIds()));
+                        } else {
+                            $this->logAndOutput(LogLevel::INFO, '(Dry run) removing record ' . json_encode($record->getRecordIds()));
                         }
-
-                        $this->logAndOutput(LogLevel::INFO, 'Removed record ' . json_encode($record->getRecordIds()));
                     }
                 }
             }
