@@ -2,6 +2,10 @@
 
 namespace App\DataType;
 
+use App\Util\XPathUtil;
+use DOMDocument;
+use DOMXPath;
+
 class DataTypeLido implements DataTypeInterface
 {
     private array $namespaceMap = [
@@ -44,23 +48,6 @@ class DataTypeLido implements DataTypeInterface
         return $this->rootElement;
     }
 
-    public function getObjectId($record): array
-    {
-        $result = [];
-
-        foreach ($record as $entry) {
-            if ($entry['name'] === '{http://www.lido-schema.org}objectPublishedID') {
-                $attributes = $entry['attributes'] ?? [];
-
-                if (!isset($attributes['{http://www.lido-schema.org}pref']) || $attributes['{http://www.lido-schema.org}pref'] === 'preferred') {
-                    $result[] = $entry['value'];
-                }
-            }
-        }
-
-        return $result;
-    }
-
     public function getRecordId($record): array
     {
         $result = [];
@@ -77,4 +64,26 @@ class DataTypeLido implements DataTypeInterface
 
         return $result;
     }
+
+    public function getObjectId(string $variantXML, string $xpath): array
+    {
+        $result = [];
+        $domDoc = new DOMDocument();
+        $domDoc->loadXML($variantXML);
+        $domXpath = new DOMXPath($domDoc);
+
+        $query = XPathUtil::buildXPath($xpath, 'lido');
+
+        $nodes = $domXpath->query($query);
+        if ($nodes->length > 0) {
+            foreach ($nodes as $node) {
+                $value = $node->nodeValue;
+                if (!empty($value) && $value !== 'n/a') {
+                    $result[] = $value;
+                }
+            }
+        }
+        return $result;
+    }
+
 }

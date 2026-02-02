@@ -11,6 +11,7 @@ use App\Repository\SetRepository;
 use App\Repository\UpdatedRecordRepository;
 use App\Representation\RecordsOffsetRepresentation;
 use App\Representation\RecordsRepresentation;
+use App\Util\XPathUtil;
 use Doctrine\ODM\MongoDB\DocumentManager;
 use DOMDocument;
 use DOMXPath;
@@ -180,19 +181,16 @@ class RecordController extends AbstractController
             throw new UnprocessableEntityHttpException('No record was provided.');
         }
 
-        $dataType = $this->converterFactory->getConverter()->getDataType();
-        $recordIds = $dataType->getRecordId($recordData);
-        $objectIds = $dataType->getObjectId($recordData);
-
-        //TODO fetch record ID prefix and store in updated record, so that we check institution per institution
-        //this way, if KMSKA server is offline, we don't delete all their records
-
         $variantJSON = json_encode($recordData);
         $variantXML = preg_replace(
             '/[\x00-\x08\x0B\x0C\x0E-\x1F]|\xED[\xA0-\xBF].|\xEF\xBF[\xBE\xBF]/',
             "\xEF\xBF\xBD",
             $request->getContent()
         );
+
+        $dataType = $this->converterFactory->getConverter()->getDataType();
+        $recordIds = $dataType->getRecordId($recordData);
+        $objectIds = $dataType->getObjectId($variantXML, $this->getParameter('object_id_xpath'));
 
         if($id !== null) {
             $record = $this->recordRepository->findOneByProperty('recordIds', $id);
@@ -276,11 +274,11 @@ class RecordController extends AbstractController
         foreach ($this->getParameter('sets') as $setKey => $setDefinition) {
             if (is_array($setDefinition)) {
                 foreach ($setDefinition as $def) {
-                    $query = $this->buildXPath($def, 'lido');
+                    $query = XPathUtil::buildXPath($def, 'lido');
                     if ($this->extractSet($sets, $query, $xpath, $setKey)) break;
                 }
             } else {
-                $query = $this->buildXPath($setDefinition, 'lido');
+                $query = XPathUtil::buildXPath($setDefinition, 'lido');
                 $this->extractSet($sets, $query, $xpath, $setKey);
             }
         }
@@ -308,37 +306,6 @@ class RecordController extends AbstractController
             }
         }
         return $foundSet;
-    }
-
-    private function buildXPath(string $xpath, string $namespace, ?string $language = null): string
-    {
-        if ($language) {
-            $xpath = str_replace('{language}', $language, $xpath);
-        }
-        $prepend = str_starts_with($xpath, '(') ? '(' : '';
-        if ($prepend) {
-            $xpath = substr($xpath, 1);
-        }
-
-        $replacements = [
-            '/\[@(?!xml|text|contains|last)/' => '[@' . $namespace . ':${1}',
-            '/\(@(?!xml|text|contains|last)/' => '(@' . $namespace . ':${1}',
-            '/\[(?![@0-9]|not\(|text|contains|last)/' => '[' . $namespace . ':${1}',
-            '/\/@/' => '/@' . $namespace . ':',
-            '/\/([^@\/])/' => '/' . $namespace . ':${1}',
-            '/ and @(?!xml)/' => ' and @' . $namespace . ':${1}',
-            '/ and not\(([^@])/' => ' and not(' . $namespace . ':${1}',
-        ];
-
-        foreach ($replacements as $pattern => $replacement) {
-            $xpath = preg_replace($pattern, $replacement, $xpath);
-        }
-
-        if (!str_starts_with($xpath, '/')) {
-            $xpath = $namespace . ':' . $xpath;
-        }
-
-        return $prepend . 'descendant::' . $xpath;
     }
 
     private function cleanSpec(string $spec): string
