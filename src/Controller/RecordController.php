@@ -241,6 +241,9 @@ class RecordController extends AbstractController
 
         if($updatedRecord instanceof UpdatedRecord) {
             $updatedRecord->setUpdated();
+            if($updatedRecord->getObjectIds() !== $objectIds) {
+                $updatedRecord->setObjectIds($objectIds);
+            }
         } else {
             $prefix = "";
             foreach($recordIds as $recordId) {
