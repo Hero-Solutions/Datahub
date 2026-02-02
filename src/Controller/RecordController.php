@@ -254,6 +254,7 @@ class RecordController extends AbstractController
             }
             $updatedRecord = new UpdatedRecord($prefix);
             $updatedRecord->setRecordIds($recordIds);
+            $updatedRecord->setObjectIds($objectIds);
         }
 
         $this->dm->persist($updatedRecord);

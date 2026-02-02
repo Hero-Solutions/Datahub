@@ -22,6 +22,10 @@ class UpdatedRecord
     #[Annotations\Index(unique: true)]
     private array $recordIds = [];
 
+    #[Annotations\Field(type: "collection")]
+    #[Annotations\Index]
+    private array $objectIds = [];
+
     public function __construct(string $prefix)
     {
         $this->prefix = $prefix;
@@ -61,5 +65,15 @@ class UpdatedRecord
     public function setRecordIds(array $ids): void
     {
         $this->recordIds = $ids;
+    }
+
+    public function getObjectIds(): array
+    {
+        return $this->objectIds;
+    }
+
+    public function setObjectIds(array $objectIds): void
+    {
+        $this->objectIds = $objectIds;
     }
 }

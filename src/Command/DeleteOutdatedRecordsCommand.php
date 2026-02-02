@@ -63,8 +63,9 @@ class DeleteOutdatedRecordsCommand
                 return Command::SUCCESS;
             } else {
 
-                $oneDayBeforeMostRecent = new DateTime('@' . $mostRecentDate->getTimestamp());
-                $oneDayBeforeMostRecent->modify('-1 day');
+                //Delete records that have not been updated for 2 days (adjust if needed)
+                $twoDaysBeforeMostRecent = new DateTime('@' . $mostRecentDate->getTimestamp());
+                $twoDaysBeforeMostRecent->modify('-2 day');
 
                 $updatedByRecordIds = [];
                 foreach ($records as $updatedRecord) {
@@ -74,7 +75,7 @@ class DeleteOutdatedRecordsCommand
 
                 foreach ($allRecords as $record) {
                     $key = implode(',', $record->getRecordIds());
-                    if (!isset($updatedByRecordIds[$key]) || $updatedByRecordIds[$key]->getUpdated() < $oneDayBeforeMostRecent) {
+                    if (!isset($updatedByRecordIds[$key]) || $updatedByRecordIds[$key]->getUpdated() < $twoDaysBeforeMostRecent) {
 
                         if(!$dryRun) {
                             $this->recordRepository->getDocumentManager()->remove($record);
@@ -83,9 +84,9 @@ class DeleteOutdatedRecordsCommand
                                 $this->recordRepository->getDocumentManager()->flush();
                                 $removed = 0;
                             }
-                            $this->logAndOutput(LogLevel::INFO, 'Removed record ' . json_encode($record->getRecordIds()));
+                            $this->logAndOutput(LogLevel::INFO, 'Removed record ' . json_encode($record->getRecordIds()) . ', ' . json_encode($record->getObjectIds()));
                         } else {
-                            $this->logAndOutput(LogLevel::INFO, '(Dry run) removing record ' . json_encode($record->getRecordIds()));
+                            $this->logAndOutput(LogLevel::INFO, '(Dry run) removing record ' . json_encode($record->getRecordIds()) . ', ' . json_encode($record->getObjectIds()));
                         }
                     }
                 }
