@@ -63,9 +63,9 @@ class DeleteOutdatedRecordsCommand
                 return Command::SUCCESS;
             } else {
 
-                //Delete records that have not been updated for 2 days (adjust if needed)
+                //Delete records that have not been updated for 3 days (adjust if needed)
                 $twoDaysBeforeMostRecent = new DateTime('@' . $mostRecentDate->getTimestamp());
-                $twoDaysBeforeMostRecent->modify('-2 day');
+                $twoDaysBeforeMostRecent->modify('-3 day');
 
                 $updatedByRecordIds = [];
                 foreach ($records as $updatedRecord) {
