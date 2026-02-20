@@ -19,4 +19,5 @@
 /node_modules/
 npm-debug.log
 yarn-error.log
+composer.lock
 ###< symfony/webpack-encore-bundle ###
