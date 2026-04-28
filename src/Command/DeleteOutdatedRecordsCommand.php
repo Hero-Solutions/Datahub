@@ -58,8 +58,8 @@ class DeleteOutdatedRecordsCommand
             }
 
             if($mostRecentDate === null) {
-                $this->logAndOutput(LogLevel::INFO, 'No records found. Aborting.');
-                return Command::SUCCESS;
+                $this->logAndOutput(LogLevel::INFO, 'No records found for ' . $prefix . '. Aborting.');
+                break;
             }
 
             $this->logAndOutput(LogLevel::INFO, 'Most recent record: ' . $mostRecentDate->format('Y-m-d H:i:s'));
