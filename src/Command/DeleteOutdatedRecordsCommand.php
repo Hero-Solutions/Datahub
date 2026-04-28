@@ -91,9 +91,9 @@ class DeleteOutdatedRecordsCommand
                                 $this->recordRepository->getDocumentManager()->flush();
                                 $removed = 0;
                             }
-                            $this->logAndOutput(LogLevel::INFO, 'Removed record ' . json_encode($record->getRecordIds()) . ', ' . json_encode($record->getObjectIds())) . ', ' . $record->getTimestamp()->format('Y-m-d H:i:s');
+                            $this->logAndOutput(LogLevel::INFO, 'Removed record ' . json_encode($record->getRecordIds()) . ', ' . json_encode($record->getObjectIds())) . ', ' . $record->getUpdated()->format('Y-m-d H:i:s');
                         } else {
-                            $this->logAndOutput(LogLevel::INFO, '(Dry run) removing record ' . json_encode($record->getRecordIds()) . ', ' . json_encode($record->getObjectIds()) . ', ' . $record->getTimestamp()->format('Y-m-d H:i:s'));
+                            $this->logAndOutput(LogLevel::INFO, '(Dry run) removing record ' . json_encode($record->getRecordIds()) . ', ' . json_encode($record->getObjectIds()) . ', ' . $record->getUpdated()->format('Y-m-d H:i:s'));
                         }
                     }
                 }
