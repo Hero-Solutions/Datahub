@@ -57,6 +57,13 @@ class DeleteOutdatedRecordsCommand
                 }
             }
 
+            if($mostRecentDate === null) {
+                $this->logAndOutput(LogLevel::INFO, 'No records found. Aborting.');
+                return Command::SUCCESS;
+            }
+
+            $this->logAndOutput(LogLevel::INFO, 'Most recent record: ' . $mostRecentDate->format('Y-m-d H:i:s'));
+
             //Only purge old records if the most recent record is at least 1 hour old
             if($mostRecentDate > new DateTime('-1 hour')) {
                 $this->logAndOutput(LogLevel::INFO, 'Currently not removing any records, latest update is less than 1 hour ago.');
