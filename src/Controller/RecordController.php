@@ -174,20 +174,18 @@ class RecordController extends AbstractController
 
     public function createRecord(Request $request, $id = null): Response
     {
-        $rawContent = $request->getContent();
-        $recordData = $this->converterFactory->getConverter()->read($rawContent);
+        $variantXML = preg_replace(
+            '/[\x00-\x08\x0B\x0C\x0E-\x1F]|\xED[\xA0-\xBF].|\xEF\xBF[\xBE\xBF]/',
+            "\xEF\xBF\xBD",
+            $request->getContent()
+        );
+        $recordData = $this->converterFactory->getConverter()->read($variantXML);
 
         if (empty($recordData)) {
             throw new UnprocessableEntityHttpException('No record was provided.');
         }
 
         $variantJSON = json_encode($recordData);
-        $variantXML = preg_replace(
-            '/[\x00-\x08\x0B\x0C\x0E-\x1F]|\xED[\xA0-\xBF].|\xEF\xBF[\xBE\xBF]/',
-            "\xEF\xBF\xBD",
-            $request->getContent()
-        );
-
         $dataType = $this->converterFactory->getConverter()->getDataType();
         $recordIds = $dataType->getRecordId($recordData);
         $objectIds = $dataType->getObjectId($variantXML, $this->getParameter('object_id_xpath'));
