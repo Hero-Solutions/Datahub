@@ -21,5 +21,6 @@ parameters:
   datahub_oai_repo_name: '%env(DATAHUB_OAI_REPO_NAME)%'
   datahub_oai_contact_email: '%env(DATAHUB_OAI_CONTACT_EMAIL)%'
   datahub_oai_pagination_num_records: '%env(int:DATAHUB_OAI_PAGINATION_NUM_RECORDS)%'
+  datahub_oai_default_set: '%env(default::DATAHUB_OAI_DEFAULT_SET)%'
   pipeline_logfile: '%env(PIPELINE_LOGFILE)%'
   object_id_xpath: 'descriptiveMetadata/objectIdentificationWrap/repositoryWrap/repositorySet/workID[@type="object-number"]'

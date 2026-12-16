@@ -49,9 +49,19 @@ class RecordRepository extends DocumentRepository
         return $builder->getQuery()->execute()->toArray();
     }
 
-    public function findByUpdatedBetween(?DateTime $from = null, ?DateTime $until = null, ?int $limit = null, ?int $offset = null, bool $count = false): array|int
-    {
+    public function findByUpdatedBetween(
+        ?DateTime $from = null,
+        ?DateTime $until = null,
+        ?int $limit = null,
+        ?int $offset = null,
+        bool $count = false,
+        ?string $set = null,
+    ): array|int {
         $builder = $this->createQueryBuilder();
+
+        if ($set !== null) {
+            $builder->field('sets')->equals($set);
+        }
 
         if ($from !== null) {
             $builder->field('updated')->gte($from);

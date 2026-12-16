@@ -28,6 +28,7 @@ class OAIRepository implements InterfaceRepository
     /** @var string[] */
     private array $contactEmail = [];
     private int $paginationSize = 100;
+    private ?string $defaultSet;
     private RecordRepository $recordRepository;
     private SetRepository $setRepository;
 
@@ -36,12 +37,14 @@ class OAIRepository implements InterfaceRepository
         string $repositoryName,
         string $emails,
         int $paginationSize = 100,
+        ?string $defaultSet = null,
     ) {
         $this->recordRepository = $recordRepository;
         $this->setRepository = $setRepository;
         $this->repositoryName = $repositoryName;
         $this->contactEmail = array_map('trim', explode(',', $emails));
         $this->paginationSize = $paginationSize;
+        $this->defaultSet = $defaultSet === '' ? null : $defaultSet;
     }
 
     public function identify(): Identity
@@ -96,6 +99,13 @@ class OAIRepository implements InterfaceRepository
         ?string $set = null
     ): RecordList
     {
+        // Resolve the set only on the first request. A token already carries the effective filter.
+        if ($set === null) {
+            $set = $this->defaultSet;
+        } elseif ($set === 'all' && $this->defaultSet !== null) {
+            $set = null;
+        }
+
         return $this->listRecordsWithOffset($metadataFormat, $from, $until, $set);
     }
 
@@ -109,18 +119,8 @@ class OAIRepository implements InterfaceRepository
     {
         $limit = $this->paginationSize;
 
-        if (is_null($from) && is_null($until)) {
-            if (is_null($set)) {
-                $records = $this->recordRepository->findBy([], null, $limit, $offset);
-                $totalCount = $this->recordRepository->count();
-            } else {
-                $records = $this->recordRepository->findBy(['sets' => $set], null, $limit, $offset);
-                $totalCount = count($this->recordRepository->findBy(['sets' => $set]));
-            }
-        } else {
-            $records = $this->recordRepository->findByBetweenFromUntil($from, $until, $limit, $offset);
-            $totalCount = $this->recordRepository->findByBetweenFromUntil($from, $until, null, null, true);
-        }
+        $records = $this->recordRepository->findByUpdatedBetween($from, $until, $limit, $offset, set: $set);
+        $totalCount = $this->recordRepository->findByUpdatedBetween($from, $until, count: true, set: $set);
 
         $token = null;
         if (($offset + count($records)) < $totalCount) {
@@ -173,11 +173,11 @@ class OAIRepository implements InterfaceRepository
             throw new BadResumptionTokenException('Invalid resumptionToken');
         }
 
-        if (!empty($decoded['from'])) {
+        if (isset($decoded['from'])) {
             $decoded['from'] = new DateTime('@' . $decoded['from']);
         }
 
-        if (!empty($decoded['until'])) {
+        if (isset($decoded['until'])) {
             $decoded['until'] = new DateTime('@' . $decoded['until']);
         }
 
